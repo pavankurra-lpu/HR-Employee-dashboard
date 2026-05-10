@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - NEXUS HR</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div id="toast-container"></div>
+    <div id="masterModal" class="modal-overlay">
+        <div class="modal-content" id="modal-body-dyn"></div>
+    </div>
+
+    <div class="dashboard-wrapper">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <i class="fas fa-crown"></i> NEXUS HR
+            </div>
+            <ul class="sidebar-nav">
+                <li><a href="#" class="nav-link active" onclick="switchView('v-overview', this); return false;"><div class="icon"><i class="fas fa-home"></i></div> Overview</a></li>
+                <li><a href="#" class="nav-link" onclick="switchView('v-employees', this); return false;"><div class="icon"><i class="fas fa-users"></i></div> Manage Employees</a></li>
+                <li><a href="#" class="nav-link" onclick="switchView('v-projects', this); return false;"><div class="icon"><i class="fas fa-folder-open"></i></div> Projects</a></li>
+                <li><a href="#" class="nav-link" onclick="switchView('v-attendance', this); return false;"><div class="icon"><i class="fas fa-calendar-check"></i></div> Attendance</a></li>
+                <li><a href="#" class="nav-link" onclick="switchView('v-salary', this); return false;"><div class="icon"><i class="fas fa-wallet"></i></div> Salary</a></li>
+                <li><a href="#" class="nav-link" onclick="switchView('v-performance', this); return false;"><div class="icon"><i class="fas fa-chart-line"></i></div> Performance</a></li>
+                <li><a href="#" class="nav-link" onclick="switchView('v-leave', this); return false;"><div class="icon"><i class="fas fa-tasks"></i></div> Leave Approvals</a></li>
+                <li><a href="#" class="nav-link" onclick="switchView('v-chat', this); return false;"><div class="icon"><i class="fas fa-comments"></i></div> Group Chat</a></li>
+                <li><a href="#" class="nav-link" onclick="switchView('v-rewards', this); return false;"><div class="icon"><i class="fas fa-gift"></i></div> Rewards & Points</a></li>
+                <li><a href="#" class="nav-link" onclick="switchView('v-announcements', this); return false;"><div class="icon"><i class="fas fa-bullhorn"></i></div> Announcements</a></li>
+                <li style="margin-top:24px;"><a href="#" class="nav-link" onclick="logout(); return false;"><div class="icon"><i class="fas fa-sign-out-alt"></i></div> Logout</a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content" id="main-content">
+            <header class="top-header">
+                <div style="display:flex; align-items:center; gap:16px;">
+                    <button class="btn btn-secondary" id="mobile-menu-btn" style="display:none;"><i class="fas fa-bars"></i></button>
+                    <h2 class="font-editorial" id="breadcrumb" style="font-size:1.4rem;">Overview</h2>
+                </div>
+                <div class="header-actions">
+                    <i class="fas fa-moon" id="themeToggle" style="cursor:pointer;" onclick="toggleTheme()"></i>
+                    <div class="user-profile-pill" onclick="toggleProfileDropdown()">
+                        <div class="avatar" id="header-avatar"></div>
+                        <div style="display:flex; flex-direction:column; padding-right:8px;">
+                            <span style="font-size:0.85rem; font-weight:bold;" id="header-name"></span>
+                            <span style="font-size:0.7rem; color:var(--text-muted);" id="header-desig"></span>
+                        </div>
+                        <i class="fas fa-chevron-down" style="font-size:0.8rem; margin-right:8px;"></i>
+                    </div>
+                </div>
+            </header>
+
+            <!-- V1: OVERVIEW -->
+            <section id="v-overview" class="view-section active">
+                <div class="stats-grid">
+                    <div class="glass-panel stat-card animated-entrance" style="animation-delay:0.1s;"><span class="stat-label">Total Employees</span><span class="stat-val" id="ov-emp">0</span></div>
+                    <div class="glass-panel stat-card animated-entrance" style="animation-delay:0.2s;"><span class="stat-label">Active Projects</span><span class="stat-val" id="ov-proj">0</span></div>
+                    <div class="glass-panel stat-card animated-entrance" style="animation-delay:0.3s;"><span class="stat-label">Pending Leaves</span><span class="stat-val" id="ov-leave">0</span></div>
+                    <div class="glass-panel stat-card animated-entrance" style="animation-delay:0.4s;"><span class="stat-label">Total Points Distributed</span><span class="stat-val" id="ov-pts">0</span></div>
+                </div>
+
+                <!-- EOTY Admin Banner -->
+                <div id="admin-eoty-banner"></div>
+
+                <div style="display:grid; grid-template-columns:2fr 1fr; gap:24px; margin-bottom:24px;">
+                    <div class="glass-panel" style="padding:24px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+                            <h3>Employee of the Month</h3>
+                            <button class="btn btn-secondary btn-sm" onclick="switchView('v-rewards')">Change</button>
+                        </div>
+                        <div id="ov-eotm-card" style="display:flex; align-items:center; gap:16px; background:rgba(245,200,66,0.1); border:1px solid var(--primary); padding:16px; border-radius:12px;"></div>
+                    </div>
+                    <div class="glass-panel" style="padding:24px; text-align:center;">
+                        <h3>Department Distribution</h3>
+                        <div style="position:relative; width:150px; height:150px; margin:16px auto;">
+                            <canvas id="ovDeptChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display:grid; grid-template-columns:1fr 2fr; gap:24px;">
+                    <div class="glass-panel" style="padding:24px;">
+                        <h3 style="margin-bottom:16px;">Quick Actions</h3>
+                        <div style="display:flex; flex-direction:column; gap:12px;">
+                            <button class="btn btn-secondary" style="width:100%; justify-content:flex-start;" onclick="switchView('v-employees'); setTimeout(openAddUserModal, 100);"><i class="fas fa-user-plus" style="width:24px;"></i> Add Employee</button>
+                            <button class="btn btn-secondary" style="width:100%; justify-content:flex-start;" onclick="switchView('v-rewards')"><i class="fas fa-gift" style="width:24px;"></i> Give Points</button>
+                            <button class="btn btn-secondary" style="width:100%; justify-content:flex-start;" onclick="switchView('v-announcements')"><i class="fas fa-bullhorn" style="width:24px;"></i> Post Announcement</button>
+                        </div>
+                    </div>
+                    <div class="glass-panel" style="padding:24px;">
+                        <h3 style="margin-bottom:16px;">Recent Activity</h3>
+                        <div id="ov-activity" style="display:flex; flex-direction:column; gap:12px;"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- V2: EMPLOYEES -->
+            <section id="v-employees" class="view-section">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px;">
+                    <div style="display:flex; align-items:center; gap:16px;">
+                        <span class="badge badge-info" id="emp-total-badge" style="font-size:0.9rem;">Total: 0 employees</span>
+                        <input type="text" id="emp-search" class="input-field" placeholder="Search name or email..." onkeyup="renderEmployees()">
+                        <select id="emp-dept-filter" class="input-field" onchange="renderEmployees()"><option value="All">All Departments</option></select>
+                    </div>
+                    <button class="btn btn-primary" onclick="openAddUserModal()"><i class="fas fa-user-plus"></i> Add Employee</button>
+                </div>
+                <div class="glass-panel" style="padding:24px;">
+                    <div class="table-container">
+                        <table>
+                            <thead><tr><th>#</th><th>Employee</th><th>Department</th><th>Designation</th><th>Join Date</th><th>Points</th><th>Actions</th></tr></thead>
+                            <tbody id="emp-table-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- V3: PROJECTS -->
+            <section id="v-projects" class="view-section">
+                <div style="display:flex; justify-content:flex-end; margin-bottom:24px;">
+                    <button class="btn btn-primary" onclick="openAddProjectModal()"><i class="fas fa-folder-plus"></i> Add Project</button>
+                </div>
+                <div class="reward-grid" id="admin-proj-grid" style="margin-top:0;"></div>
+            </section>
+
+            <!-- V4: ATTENDANCE -->
+            <section id="v-attendance" class="view-section">
+                <div style="display:flex; align-items:center; gap:16px; margin-bottom:24px;">
+                    <h3 style="margin:0;">Attendance for:</h3>
+                    <input type="date" id="att-date-picker" class="input-field" onchange="renderAttendance()">
+                </div>
+                <div class="glass-panel" style="padding:24px; margin-bottom:24px;">
+                    <div class="table-container">
+                        <table>
+                            <thead><tr><th>Employee</th><th>Department</th><th>Check In</th><th>Check Out</th><th>Hours</th><th>Override Status</th></tr></thead>
+                            <tbody id="att-table-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="glass-panel" style="padding:24px;">
+                    <h3>Monthly Overview</h3>
+                    <div class="table-container">
+                        <table style="text-align:center;">
+                            <thead><tr><th style="text-align:left;">Employee</th><th>Attendance %</th><th>Present Days</th><th>Absent Days</th><th>Leaves</th></tr></thead>
+                            <tbody id="att-monthly-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- V5: SALARY -->
+            <section id="v-salary" class="view-section">
+                <div style="display:flex; justify-content:flex-end; margin-bottom:24px;">
+                    <button class="btn btn-secondary" onclick="window.print()"><i class="fas fa-print"></i> Export / Print Payroll</button>
+                </div>
+                <div class="glass-panel" style="padding:24px;">
+                    <div class="table-container">
+                        <table>
+                            <thead><tr><th>Employee</th><th>Department</th><th>Basic</th><th>HRA</th><th>Allowances</th><th>Deductions</th><th>Net Salary</th><th>Action</th></tr></thead>
+                            <tbody id="sal-table-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- V6: PERFORMANCE -->
+            <section id="v-performance" class="view-section">
+                <div class="glass-panel" style="padding:24px; margin-bottom:24px;">
+                    <h3 style="margin-bottom:16px;">Performance Leaderboard (Top 5)</h3>
+                    <div class="table-container">
+                        <table>
+                            <thead><tr><th>Rank</th><th>Employee</th><th>Department</th><th>Latest Score %</th><th>Tasks</th><th>Rating</th></tr></thead>
+                            <tbody id="perf-lb-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div style="display:grid; grid-template-columns:2fr 1fr; gap:24px;">
+                    <div class="glass-panel" style="padding:24px;">
+                        <h3 style="margin-bottom:16px;">All Employees Performance</h3>
+                        <div class="table-container">
+                            <table>
+                                <thead><tr><th>Employee</th><th>Department</th><th>Latest Score</th><th>Tasks</th><th>Rating</th><th>Action</th></tr></thead>
+                                <tbody id="perf-table-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="glass-panel" style="padding:24px;">
+                        <h3 style="margin-bottom:16px;">Dept Average Performance</h3>
+                        <canvas id="adminPerfDeptChart" style="max-height:300px;"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- V7: LEAVE APPROVALS -->
+            <section id="v-leave" class="view-section">
+                <div style="display:flex; gap:12px; margin-bottom:24px;">
+                    <button class="btn btn-primary" onclick="renderLeaveQueue('All')" id="btn-lv-all">All</button>
+                    <button class="btn btn-secondary" onclick="renderLeaveQueue('Pending')" id="btn-lv-pen">Pending</button>
+                    <button class="btn btn-secondary" onclick="renderLeaveQueue('Approved')" id="btn-lv-app">Approved</button>
+                    <button class="btn btn-secondary" onclick="renderLeaveQueue('Rejected')" id="btn-lv-rej">Rejected</button>
+                </div>
+                <div class="glass-panel" style="padding:24px;">
+                    <div class="table-container">
+                        <table>
+                            <thead><tr><th>Employee</th><th>Department</th><th>Type</th><th>From</th><th>To</th><th>Days</th><th>Reason</th><th>Status</th><th>Actions</th></tr></thead>
+                            <tbody id="admin-leave-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- V8: GROUP CHAT -->
+            <section id="v-chat" class="view-section" style="height:calc(100vh - 80px); padding:24px;">
+                <div class="glass-panel chat-container" style="height:100%;">
+                    <div class="chat-sidebar">
+                        <h3 style="margin-bottom:16px; font-size:1.1rem;">Channels</h3>
+                        <div class="channel-link active" onclick="switchChannel('general', this)"># general</div>
+                        <div class="channel-link" onclick="switchChannel('announcements', this)"># announcements</div>
+                        <div class="channel-link" onclick="switchChannel('hr-queries', this)"># hr-queries</div>
+                        <div class="channel-link" onclick="switchChannel('celebrations', this)"># celebrations</div>
+                    </div>
+                    <div class="chat-main">
+                        <div style="padding:16px; border-bottom:1px solid var(--border-color); font-weight:bold;" id="chat-header"># general</div>
+                        <div class="chat-window" id="chat-messages"></div>
+                        <div>
+                            <div style="padding:8px 16px; display:flex; gap:8px; font-size:1.2rem; cursor:pointer;" id="chat-emojis">
+                                <span onclick="addEmoji('😊')">😊</span> <span onclick="addEmoji('👍')">👍</span> <span onclick="addEmoji('🎉')">🎉</span>
+                                <span onclick="addEmoji('❤️')">❤️</span> <span onclick="addEmoji('🔥')">🔥</span> <span onclick="addEmoji('👏')">👏</span>
+                            </div>
+                            <div class="chat-input-bar">
+                                <input type="text" id="chat-input" class="input-field" style="flex:1;" placeholder="Type a message as HR Manager..." onkeypress="if(event.key==='Enter') sendMessage()">
+                                <button class="btn btn-primary" onclick="sendMessage()"><i class="fas fa-paper-plane"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- V9: REWARDS & POINTS -->
+            <section id="v-rewards" class="view-section">
+                <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:24px; margin-bottom:24px;">
+                    <div class="glass-panel" style="padding:24px;">
+                        <h3 style="margin-bottom:16px;">Give Points</h3>
+                        <form id="givePointsForm">
+                            <div class="input-group">
+                                <label>Target Employee/Team</label>
+                                <select id="pt-target" class="input-field" required></select>
+                            </div>
+                            <div class="input-group">
+                                <label>Points</label>
+                                <input type="number" id="pt-amount" class="input-field" required min="1" placeholder="e.g. 10">
+                                <div id="pt-val-preview" style="font-size:0.8rem; color:var(--success); margin-top:4px;">= ₹0</div>
+                            </div>
+                            <div class="input-group">
+                                <label>Reason</label>
+                                <input type="text" id="pt-reason" class="input-field" required placeholder="e.g. Excellent presentation">
+                            </div>
+                            <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">AWARD POINTS</button>
+                        </form>
+                    </div>
+                    <div class="glass-panel" style="padding:24px;">
+                        <h3 style="margin-bottom:16px;">Set Honors</h3>
+                        <div style="display:flex; flex-direction:column; gap:16px;">
+                            <div class="input-group">
+                                <label>Employee of the Month</label>
+                                <select id="eotmSelect" class="input-field" onchange="updateHonor('month', this.value)"></select>
+                            </div>
+                            <div class="input-group">
+                                <label>Employee of the Year</label>
+                                <select id="eotySelect" class="input-field" onchange="updateHonor('year', this.value)"></select>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; align-items:center; padding:12px; background:rgba(255,255,255,0.05); border-radius:8px;">
+                                <span style="font-weight:bold;">Year-End Redemption</span>
+                                <input type="checkbox" id="yeToggle" onclick="toggleYearEndWindow()" style="width:20px; height:20px; accent-color:var(--primary);">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="glass-panel" style="padding:24px;">
+                        <h3 style="margin-bottom:16px;">Points Leaderboard</h3>
+                        <div class="table-container" style="max-height:250px;">
+                            <table>
+                                <thead><tr><th>Rank</th><th>Employee</th><th>Points</th></tr></thead>
+                                <tbody id="rew-lb-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:24px;">
+                    <div class="glass-panel" style="padding:24px;">
+                        <h3 style="margin-bottom:16px;">Points Transaction Log</h3>
+                        <div class="table-container" style="max-height:300px;">
+                            <table>
+                                <thead><tr><th>Date</th><th>Given To</th><th>Points</th><th>₹ Value</th><th>Reason</th><th>By</th></tr></thead>
+                                <tbody id="rew-log-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="glass-panel" style="padding:24px;">
+                        <h3 style="margin-bottom:16px;">Redemption Requests</h3>
+                        <div class="table-container" style="max-height:300px;">
+                            <table>
+                                <thead><tr><th>Date</th><th>Employee</th><th>Item</th><th>Points</th><th>Status</th></tr></thead>
+                                <tbody id="rew-reqs-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- V10: ANNOUNCEMENTS -->
+            <section id="v-announcements" class="view-section">
+                <div style="display:grid; grid-template-columns:1fr 2fr; gap:24px;">
+                    <div class="glass-panel" style="padding:24px;">
+                        <h3 style="margin-bottom:16px;">Post New Announcement</h3>
+                        <form id="annForm">
+                            <div class="input-group">
+                                <label>Title</label>
+                                <input type="text" id="ann-title" class="input-field" required>
+                            </div>
+                            <div class="input-group">
+                                <label>Category</label>
+                                <select id="ann-cat" class="input-field" required>
+                                    <option value="General">General</option>
+                                    <option value="HR">HR</option>
+                                    <option value="Urgent">Urgent</option>
+                                    <option value="Celebration">Celebration</option>
+                                </select>
+                            </div>
+                            <div class="input-group">
+                                <label>Message</label>
+                                <textarea id="ann-msg" class="input-field" rows="4" required></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">POST ANNOUNCEMENT</button>
+                        </form>
+                    </div>
+                    <div class="glass-panel" style="padding:24px;">
+                        <h3 style="margin-bottom:16px;">All Announcements feed</h3>
+                        <div id="ann-feed" style="display:flex; flex-direction:column; gap:16px; max-height:500px; overflow-y:auto; padding-right:8px;"></div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Profile Dropdown -->
+    <div id="profileDropdown" style="display:none; position:fixed; top:75px; right:32px; background:var(--card-bg); border:1px solid var(--border-color); border-radius:12px; padding:16px; z-index:200; box-shadow:var(--shadow); width:200px;">
+        <div style="font-weight:bold; margin-bottom:4px;" id="dd-name"></div>
+        <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:16px;" id="dd-desig"></div>
+        <hr style="border-color:var(--border-color); margin-bottom:16px;">
+        <a href="#" style="display:block; color:var(--text-main); text-decoration:none; margin-bottom:12px;" onclick="openEditProfile(); return false;"><i class="fas fa-user-edit" style="width:20px;"></i> Edit Profile</a>
+        <a href="#" style="display:block; color:var(--danger); text-decoration:none;" onclick="logout(); return false;"><i class="fas fa-sign-out-alt" style="width:20px;"></i> Logout</a>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="auth.js"></script>
+    <script src="admin.js"></script>
+</body>
+</html>
