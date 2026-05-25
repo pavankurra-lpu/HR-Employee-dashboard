@@ -14,6 +14,10 @@ function initDashboard() {
 
     renderOverview();
     switchView('v-overview', document.querySelector('.nav-link.active'));
+
+    // Start periodic chat badge polling
+    setInterval(updateChatBadge, 5000);
+    setTimeout(updateChatBadge, 500);
 }
 
 function switchView(viewId, el) {
@@ -768,12 +772,44 @@ function switchChannel(ch, el) {
     document.querySelectorAll('.channel-link').forEach(c=>c.classList.remove('active'));
     el.classList.add('active');
     document.getElementById('chat-header').innerText = `# ${ch}`;
+    markChannelSeen(ch);
     loadMessages();
 }
 function addEmoji(e) { document.getElementById('chat-input').value += e; }
+
+// Track last seen message count per channel (admin)
+function getChatSeenKey(ch) { return `chat_seen_${currentUser.id}_${ch}`; }
+function getChannelMsgCount(ch) {
+    return ((Storage.get('messages') || []).filter(m => m.channel === ch)).length;
+}
+function markChannelSeen(ch) {
+    Storage.set(getChatSeenKey(ch), getChannelMsgCount(ch));
+    updateChatBadge();
+}
+function updateChatBadge() {
+    const channels = ['general','announcements','hr-queries','celebrations'];
+    let totalUnread = 0;
+    channels.forEach(ch => {
+        const seen = Storage.get(getChatSeenKey(ch)) || 0;
+        const total = getChannelMsgCount(ch);
+        totalUnread += Math.max(0, total - seen);
+    });
+    const badge = document.getElementById('chat-nav-badge');
+    if (badge) {
+        if (totalUnread > 0) {
+            badge.style.display = 'inline-block';
+            badge.innerText = totalUnread > 99 ? '99+' : totalUnread;
+        } else {
+            badge.style.display = 'none';
+        }
+    }
+}
+
 function initChat() {
+    markChannelSeen(currentChannel);
     loadMessages();
-    if(!chatInterval) chatInterval = setInterval(loadMessages, 3000);
+    if(!chatInterval) chatInterval = setInterval(() => { loadMessages(); updateChatBadge(); }, 3000);
+    updateChatBadge();
 }
 function loadMessages() {
     const msgs = Storage.get('messages') || [];
@@ -806,6 +842,7 @@ function sendMessage() {
         text: txt, time: new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})
     });
     Storage.set('messages', msgs);
+    markChannelSeen(currentChannel);
     inp.value = '';
     loadMessages();
 }

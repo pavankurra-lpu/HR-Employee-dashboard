@@ -268,6 +268,10 @@ tbody tr:hover { background: rgba(255,255,255,0.02); }
 @keyframes pulse-gold { from { opacity: 0.5; transform: scale(0.9); } to { opacity: 1; transform: scale(1.1); } }
 @keyframes shimmer { 0% { transform: translateX(-150%) rotate(45deg); } 100% { transform: translateX(150%) rotate(45deg); } }
 @keyframes progressFill { from { width: 0; } }
+@keyframes pulse-red {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 77, 109, 0.7); }
+    50% { transform: scale(1.15); box-shadow: 0 0 0 4px rgba(255, 77, 109, 0); }
+}
 
 @media (max-width: 768px) {
     .dashboard-wrapper { grid-template-columns: 1fr; }

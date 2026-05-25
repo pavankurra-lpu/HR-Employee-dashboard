@@ -156,26 +156,49 @@ function seedData() {
     ];
 
     const rewardsStore = [
-        { id:1,  icon:'☕', name:'Premium Coffee Voucher',       points:1,    desc:'Barista coffee at partner cafes for a week' },
-        { id:2,  icon:'📱', name:'Mobile Recharge',              points:2,    desc:'Full prepaid recharge of your number' },
-        { id:3,  icon:'🍕', name:'Team Lunch Treat',             points:2,    desc:'Lunch for you + 1 colleague at a restaurant' },
-        { id:4,  icon:'🛒', name:'Grocery Voucher',              points:3,    desc:'BigBasket or DMart voucher' },
-        { id:5,  icon:'🎬', name:'OTT Subscription (1 Month)',   points:5,    desc:'Netflix / Prime / Hotstar of your choice' },
-        { id:6,  icon:'📚', name:'Online Course Access',         points:5,    desc:'Udemy or Coursera premium course' },
-        { id:7,  icon:'🏋️', name:'Gym Membership (1 Month)',     points:8,    desc:'Access to partner gym for one month' },
-        { id:8,  icon:'🎁', name:'Mystery Surprise Box',         points:7,    desc:'Curated surprise gift box delivered home' },
-        { id:9,  icon:'🛍️', name:'Shopping Voucher',             points:10,   desc:'Amazon / Flipkart / Myntra gift card' },
-        { id:10, icon:'🎮', name:'Gaming Voucher',               points:10,   desc:'Steam or PlayStation Store credit' },
-        { id:11, icon:'💆', name:'Spa & Wellness Voucher',       points:12,   desc:'Full body spa session at partner spa' },
-        { id:12, icon:'🎧', name:'Wireless Earbuds',             points:15,   desc:'boAt or JBL earbuds delivered to address' },
-        { id:13, icon:'🏖️', name:'Extra Paid Leave Day',         points:20,   desc:'One additional paid leave day credited' },
-        { id:14, icon:'🧳', name:'Travel Backpack',              points:18,   desc:'Premium branded travel backpack' },
-        { id:15, icon:'⌚', name:'Smart Watch',                  points:30,   desc:'Noise or Fire-Boltt smartwatch' },
-        { id:16, icon:'💻', name:'Work From Home Kit',           points:25,   desc:'Ergonomic mouse, mousepad, and webcam' },
-        { id:17, icon:'🏆', name:'Trophy + Certificate of Merit',points:5,    desc:'Physical trophy and signed CEO certificate' },
-        { id:18, icon:'✈️', name:'Weekend Getaway Package',      points:50,   desc:'Curated weekend trip for one person' },
-        { id:19, icon:'💵', name:'Cash Redemption',              points:1,    desc:'1 point = ₹100 directly to your bank account' },
-        { id:20, icon:'🌱', name:'Donate to Charity',            points:1,    desc:'Donate ₹100 per point to company NGO partner' }
+        // ☕ Food & Drinks
+        { id:1,  icon:'☕', name:'Premium Coffee Voucher',       points:1,    desc:'Barista coffee at partner cafes for a week', category:'Food & Drinks' },
+        { id:3,  icon:'🍕', name:'Team Lunch Treat',             points:2,    desc:'Lunch for you + 1 colleague at a restaurant', category:'Food & Drinks' },
+        { id:21, icon:'🍣', name:'Fine Dining Voucher',          points:8,    desc:'Dinner for 2 at a premium restaurant', category:'Food & Drinks' },
+        { id:22, icon:'🧃', name:'Swiggy / Zomato Credits',      points:2,    desc:'₹200 food delivery credits', category:'Food & Drinks' },
+        // 🛒 Shopping
+        { id:2,  icon:'📱', name:'Mobile Recharge',              points:2,    desc:'Full prepaid recharge of your number', category:'Shopping' },
+        { id:4,  icon:'🛒', name:'Grocery Voucher',              points:3,    desc:'BigBasket or DMart voucher', category:'Shopping' },
+        { id:9,  icon:'🛍️', name:'Shopping Voucher',             points:10,   desc:'Amazon / Flipkart / Myntra gift card', category:'Shopping' },
+        { id:8,  icon:'🎁', name:'Mystery Surprise Box',         points:7,    desc:'Curated surprise gift box delivered home', category:'Shopping' },
+        // ✈️ Travel
+        { id:18, icon:'✈️', name:'Weekend Getaway Package',      points:50,   desc:'Curated weekend trip for one person (hotel + travel)', category:'Travel' },
+        { id:23, icon:'🏨', name:'Hotel Stay (2 Nights)',        points:35,   desc:'2-night stay at a 3-star hotel in India', category:'Travel' },
+        { id:24, icon:'🚂', name:'Train / Bus Ticket',           points:5,    desc:'IRCTC or RedBus ticket voucher (up to ₹500)', category:'Travel' },
+        { id:25, icon:'🗺️', name:'International Travel Voucher', points:100,  desc:'MakeMyTrip international flight discount voucher', category:'Travel' },
+        { id:26, icon:'🏕️', name:'Adventure Camp',              points:40,   desc:'1-day adventure camp (trekking, camping, or kayaking)', category:'Travel' },
+        { id:27, icon:'🚗', name:'Road Trip Fuel Card',          points:12,   desc:'Petrol / Diesel prepaid card worth ₹1,200', category:'Travel' },
+        { id:14, icon:'🧳', name:'Travel Backpack',              points:18,   desc:'Premium branded travel backpack', category:'Travel' },
+        // 💆 Wellness
+        { id:7,  icon:'🏋️', name:'Gym Membership (1 Month)',     points:8,    desc:'Access to partner gym for one month', category:'Wellness' },
+        { id:11, icon:'💆', name:'Spa & Wellness Voucher',       points:12,   desc:'Full body spa session at partner spa', category:'Wellness' },
+        { id:28, icon:'🧘', name:'Yoga / Meditation Classes',    points:6,    desc:'1-month online yoga class subscription', category:'Wellness' },
+        { id:29, icon:'🏃', name:'Sports Kit Voucher',           points:10,   desc:'Sports shoes or apparel voucher', category:'Wellness' },
+        // 🎓 Learning
+        { id:6,  icon:'📚', name:'Online Course Access',         points:5,    desc:'Udemy or Coursera premium course', category:'Learning' },
+        { id:30, icon:'📖', name:'Book Bundle',                  points:3,    desc:'3 bestseller books of your choice delivered home', category:'Learning' },
+        { id:31, icon:'🎓', name:'Certification Exam Fee',       points:20,   desc:'Reimburse one professional certification exam', category:'Learning' },
+        // 🎮 Entertainment
+        { id:5,  icon:'🎬', name:'OTT Subscription (1 Month)',   points:5,    desc:'Netflix / Prime / Hotstar of your choice', category:'Entertainment' },
+        { id:10, icon:'🎮', name:'Gaming Voucher',               points:10,   desc:'Steam or PlayStation Store credit', category:'Entertainment' },
+        { id:32, icon:'🎭', name:'Movie / Event Tickets',        points:4,    desc:'BookMyShow voucher for 2 tickets', category:'Entertainment' },
+        { id:33, icon:'🎵', name:'Music Streaming (3 Months)',   points:3,    desc:'Spotify or Apple Music subscription', category:'Entertainment' },
+        // 💻 Tech
+        { id:12, icon:'🎧', name:'Wireless Earbuds',             points:15,   desc:'boAt or JBL earbuds delivered to address', category:'Tech' },
+        { id:15, icon:'⌚', name:'Smart Watch',                  points:30,   desc:'Noise or Fire-Boltt smartwatch', category:'Tech' },
+        { id:16, icon:'💻', name:'Work From Home Kit',           points:25,   desc:'Ergonomic mouse, mousepad, and webcam', category:'Tech' },
+        { id:34, icon:'📷', name:'Action Camera',                points:45,   desc:'GoPro-style action camera for adventures', category:'Tech' },
+        // 🏅 Recognition
+        { id:13, icon:'🏖️', name:'Extra Paid Leave Day',         points:20,   desc:'One additional paid leave day credited', category:'Recognition' },
+        { id:17, icon:'🏆', name:'Trophy + Certificate of Merit',points:5,    desc:'Physical trophy and signed CEO certificate', category:'Recognition' },
+        // 💰 Cash & Giving
+        { id:19, icon:'💵', name:'Cash Redemption',              points:1,    desc:'1 point = ₹100 directly to your bank account', category:'Cash & Giving' },
+        { id:20, icon:'🌱', name:'Donate to Charity',            points:1,    desc:'Donate ₹100 per point to company NGO partner', category:'Cash & Giving' }
     ];
 
     const points_log = [
@@ -230,6 +253,53 @@ function seedData() {
     Storage.set('theme', 'dark');
 
     localStorage.setItem('seeded', 'true');
+    localStorage.setItem('rewards_version', '2'); // version for reward store updates
 }
 
 seedData();
+
+// Update rewards store if version is outdated (so existing users get new rewards)
+(function refreshRewardsIfNeeded() {
+    const currentVersion = '2';
+    if (localStorage.getItem('rewards_version') !== currentVersion && localStorage.getItem('seeded')) {
+        // Re-seed the rewards store only
+        const rewardsStore = [
+            { id:1,  icon:'☕', name:'Premium Coffee Voucher',       points:1,    desc:'Barista coffee at partner cafes for a week', category:'Food & Drinks' },
+            { id:3,  icon:'🍕', name:'Team Lunch Treat',             points:2,    desc:'Lunch for you + 1 colleague at a restaurant', category:'Food & Drinks' },
+            { id:21, icon:'🍣', name:'Fine Dining Voucher',          points:8,    desc:'Dinner for 2 at a premium restaurant', category:'Food & Drinks' },
+            { id:22, icon:'🧃', name:'Swiggy / Zomato Credits',      points:2,    desc:'₹200 food delivery credits', category:'Food & Drinks' },
+            { id:2,  icon:'📱', name:'Mobile Recharge',              points:2,    desc:'Full prepaid recharge of your number', category:'Shopping' },
+            { id:4,  icon:'🛒', name:'Grocery Voucher',              points:3,    desc:'BigBasket or DMart voucher', category:'Shopping' },
+            { id:9,  icon:'🛍️', name:'Shopping Voucher',             points:10,   desc:'Amazon / Flipkart / Myntra gift card', category:'Shopping' },
+            { id:8,  icon:'🎁', name:'Mystery Surprise Box',         points:7,    desc:'Curated surprise gift box delivered home', category:'Shopping' },
+            { id:18, icon:'✈️', name:'Weekend Getaway Package',      points:50,   desc:'Curated weekend trip for one person (hotel + travel)', category:'Travel' },
+            { id:23, icon:'🏨', name:'Hotel Stay (2 Nights)',        points:35,   desc:'2-night stay at a 3-star hotel in India', category:'Travel' },
+            { id:24, icon:'🚂', name:'Train / Bus Ticket',           points:5,    desc:'IRCTC or RedBus ticket voucher (up to ₹500)', category:'Travel' },
+            { id:25, icon:'🗺️', name:'International Travel Voucher', points:100,  desc:'MakeMyTrip international flight discount voucher', category:'Travel' },
+            { id:26, icon:'🏕️', name:'Adventure Camp',              points:40,   desc:'1-day adventure camp (trekking, camping, or kayaking)', category:'Travel' },
+            { id:27, icon:'🚗', name:'Road Trip Fuel Card',          points:12,   desc:'Petrol / Diesel prepaid card worth ₹1,200', category:'Travel' },
+            { id:14, icon:'🧳', name:'Travel Backpack',              points:18,   desc:'Premium branded travel backpack', category:'Travel' },
+            { id:7,  icon:'🏋️', name:'Gym Membership (1 Month)',     points:8,    desc:'Access to partner gym for one month', category:'Wellness' },
+            { id:11, icon:'💆', name:'Spa & Wellness Voucher',       points:12,   desc:'Full body spa session at partner spa', category:'Wellness' },
+            { id:28, icon:'🧘', name:'Yoga / Meditation Classes',    points:6,    desc:'1-month online yoga class subscription', category:'Wellness' },
+            { id:29, icon:'🏃', name:'Sports Kit Voucher',           points:10,   desc:'Sports shoes or apparel voucher', category:'Wellness' },
+            { id:6,  icon:'📚', name:'Online Course Access',         points:5,    desc:'Udemy or Coursera premium course', category:'Learning' },
+            { id:30, icon:'📖', name:'Book Bundle',                  points:3,    desc:'3 bestseller books of your choice delivered home', category:'Learning' },
+            { id:31, icon:'🎓', name:'Certification Exam Fee',       points:20,   desc:'Reimburse one professional certification exam', category:'Learning' },
+            { id:5,  icon:'🎬', name:'OTT Subscription (1 Month)',   points:5,    desc:'Netflix / Prime / Hotstar of your choice', category:'Entertainment' },
+            { id:10, icon:'🎮', name:'Gaming Voucher',               points:10,   desc:'Steam or PlayStation Store credit', category:'Entertainment' },
+            { id:32, icon:'🎭', name:'Movie / Event Tickets',        points:4,    desc:'BookMyShow voucher for 2 tickets', category:'Entertainment' },
+            { id:33, icon:'🎵', name:'Music Streaming (3 Months)',   points:3,    desc:'Spotify or Apple Music subscription', category:'Entertainment' },
+            { id:12, icon:'🎧', name:'Wireless Earbuds',             points:15,   desc:'boAt or JBL earbuds delivered to address', category:'Tech' },
+            { id:15, icon:'⌚', name:'Smart Watch',                  points:30,   desc:'Noise or Fire-Boltt smartwatch', category:'Tech' },
+            { id:16, icon:'💻', name:'Work From Home Kit',           points:25,   desc:'Ergonomic mouse, mousepad, and webcam', category:'Tech' },
+            { id:34, icon:'📷', name:'Action Camera',                points:45,   desc:'GoPro-style action camera for adventures', category:'Tech' },
+            { id:13, icon:'🏖️', name:'Extra Paid Leave Day',         points:20,   desc:'One additional paid leave day credited', category:'Recognition' },
+            { id:17, icon:'🏆', name:'Trophy + Certificate of Merit',points:5,    desc:'Physical trophy and signed CEO certificate', category:'Recognition' },
+            { id:19, icon:'💵', name:'Cash Redemption',              points:1,    desc:'1 point = ₹100 directly to your bank account', category:'Cash & Giving' },
+            { id:20, icon:'🌱', name:'Donate to Charity',            points:1,    desc:'Donate ₹100 per point to company NGO partner', category:'Cash & Giving' }
+        ];
+        Storage.set('rewards', rewardsStore);
+        localStorage.setItem('rewards_version', currentVersion);
+    }
+})();
