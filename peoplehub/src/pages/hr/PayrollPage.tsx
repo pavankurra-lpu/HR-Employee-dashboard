@@ -64,21 +64,21 @@ export const PayrollPage: React.FC = () => {
               </div>
               <div className="grid grid-cols-3 gap-4 sm:gap-6">
                 <div>
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-ink-muted">Gross</div>
-                  <div className="font-display text-base font-extrabold text-ink tabular-nums">{formatCurrency(run.totalGross)}</div>
+                  <div className="text-[10px] font-bold text-ink-muted">Gross</div>
+                  <div className="font-display text-base font-bold text-ink tabular-nums">{formatCurrency(run.totalGross)}</div>
                 </div>
                 <div>
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-ink-muted">Deductions</div>
-                  <div className="font-display text-base font-extrabold text-rose-600 dark:text-rose-400 tabular-nums">-{formatCurrency(run.totalDeductions)}</div>
+                  <div className="text-[10px] font-bold text-ink-muted">Deductions</div>
+                  <div className="font-display text-base font-bold text-coral-ink tabular-nums">-{formatCurrency(run.totalDeductions)}</div>
                 </div>
                 <div>
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-ink-muted">Net Payout</div>
-                  <div className="font-display text-base font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums">{formatCurrency(run.totalNet)}</div>
+                  <div className="text-[10px] font-bold text-ink-muted">Net Payout</div>
+                  <div className="font-display text-base font-bold text-moss tabular-nums">{formatCurrency(run.totalNet)}</div>
                 </div>
               </div>
               {run.status !== 'processed' && (
                 <div className="flex gap-2 shrink-0">
-                  <Button variant="gradient" onClick={() => setConfirmRunId(run.id)}>
+                  <Button variant="primary" onClick={() => setConfirmRunId(run.id)}>
                     Approve & Run Payroll
                   </Button>
                 </div>
@@ -93,7 +93,7 @@ export const PayrollPage: React.FC = () => {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-line bg-surface-muted/50 text-[11px] font-bold uppercase tracking-wider text-ink-muted">
+                <tr className="border-b border-line bg-surface-muted text-[11px] font-bold text-ink-muted">
                   <th className="px-5 py-3">Employee</th>
                   <th className="px-4 py-3">Annual Base</th>
                   <th className="px-4 py-3">Target Bonus</th>
@@ -107,7 +107,7 @@ export const PayrollPage: React.FC = () => {
                   const grossMo = emp.salary.baseAnnual / 12 + emp.salary.allowanceMonthly;
                   const netMo = Math.round(grossMo * (1 - emp.salary.deductionPct / 100));
                   return (
-                    <tr key={emp.id} className="hover:bg-surface-muted/35">
+                    <tr key={emp.id} className="hover:bg-canvas/50">
                       <td className="px-5 py-3">
                         <div className="flex items-center gap-2.5">
                           <Avatar firstName={emp.firstName} lastName={emp.lastName} color={emp.avatarColor} size="sm" />
@@ -121,7 +121,7 @@ export const PayrollPage: React.FC = () => {
                       <td className="px-4 py-3 text-xs tabular-nums text-ink-secondary">{formatCurrency(emp.salary.bonusAnnual)}</td>
                       <td className="px-4 py-3 text-xs tabular-nums text-ink-secondary">{formatCurrency(emp.salary.allowanceMonthly)}/mo</td>
                       <td className="px-4 py-3 text-xs tabular-nums text-ink-secondary">{emp.salary.deductionPct}%</td>
-                      <td className="px-4 py-3 text-right text-xs font-bold tabular-nums text-emerald-600 dark:text-emerald-400">{formatCurrency(netMo)}</td>
+                      <td className="px-4 py-3 text-right text-xs font-bold tabular-nums text-moss">{formatCurrency(netMo)}</td>
                     </tr>
                   );
                 })}
@@ -151,11 +151,11 @@ export const PayrollPage: React.FC = () => {
                   </div>
                 </div>
                 <div className="flex items-center gap-3 shrink-0">
-                  <span className="font-display text-base font-extrabold tabular-nums text-ink">{formatCurrency(exp.amount)}</span>
+                  <span className="font-display text-base font-bold tabular-nums text-ink">{formatCurrency(exp.amount)}</span>
                   {exp.status === 'pending' && (
                     <div className="flex gap-1.5">
                       <Button size="sm" variant="secondary" onClick={() => reviewExpense(exp.id, 'rejected', 'Please attach itemized receipt.')}>
-                        <X className="h-3.5 w-3.5 text-rose-500" />
+                        <X className="h-3.5 w-3.5 text-coral" />
                       </Button>
                       <Button size="sm" onClick={() => reviewExpense(exp.id, 'approved', 'Approved for next payout.')}>
                         <Check className="h-3.5 w-3.5" /> Approve

@@ -58,17 +58,17 @@ export const CommandPalette: React.FC<{ navItems: NavItem[] }> = ({ navItems }) 
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setCommandOpen(false)}
-            className="absolute inset-0 bg-slate-950/50 backdrop-blur-sm"
+            className="absolute inset-0 bg-[#0A1412]/50"
           />
           <motion.div
-            initial={{ opacity: 0, scale: 0.96, y: -10 }}
+            initial={{ opacity: 0, scale: 0.98, y: -8 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: -8 }}
-            transition={{ type: 'spring', stiffness: 450, damping: 34 }}
-            className="relative z-10 w-full max-w-xl rounded-2xl glass-surface border shadow-glass overflow-hidden"
+            exit={{ opacity: 0, scale: 0.98, y: -6 }}
+            transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+            className="relative z-10 w-full max-w-xl rounded-panel bg-surface border border-line shadow-overlay overflow-hidden"
           >
-            <div className="flex items-center gap-3 border-b border-line px-4 py-3.5">
-              <Search className="h-4.5 w-4.5 text-ink-muted" />
+            <div className="flex items-center gap-3 border-b border-line px-4 py-3">
+              <Search className="h-4 w-4 text-ink-muted shrink-0" />
               <input
                 autoFocus
                 value={query}
@@ -76,14 +76,14 @@ export const CommandPalette: React.FC<{ navItems: NavItem[] }> = ({ navItems }) 
                 placeholder="Jump to pages, people, or quick actions..."
                 className="flex-1 bg-transparent text-sm text-ink placeholder:text-ink-muted focus:outline-none"
               />
-              <kbd className="rounded-md border border-line bg-surface-muted px-1.5 py-0.5 text-[10px] font-semibold text-ink-muted">
-                ESC
+              <kbd className="rounded-[4px] border border-line bg-surface-muted px-1.5 py-0.5 text-[10px] font-medium text-ink-muted">
+                Esc
               </kbd>
             </div>
             <div className="max-h-[58vh] overflow-y-auto p-2 space-y-3">
               {filteredNav.length > 0 && (
                 <div>
-                  <div className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-ink-muted">Navigate</div>
+                  <div className="px-3 py-1 text-[11px] font-medium text-ink-muted">Navigate</div>
                   {filteredNav.map((item) => {
                     const Icon = item.icon;
                     return (
@@ -93,11 +93,11 @@ export const CommandPalette: React.FC<{ navItems: NavItem[] }> = ({ navItems }) 
                           setActiveRoute(item.id);
                           setCommandOpen(false);
                         }}
-                        className="w-full flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-ink hover:bg-surface-muted transition-colors"
+                        className="w-full flex items-center gap-3 rounded-control px-3 py-2 text-sm text-ink hover:bg-surface-muted transition-colors"
                       >
-                        <Icon className="h-4 w-4 text-brand-600 dark:text-brand-400" />
+                        <Icon className="h-4 w-4 text-evergreen dark:text-marigold shrink-0" />
                         <span className="flex-1 text-left font-medium">{item.label}</span>
-                        <span className="text-[11px] text-ink-muted">{item.group}</span>
+                        <span className="text-xs text-ink-muted">{item.group}</span>
                         <ArrowRight className="h-3.5 w-3.5 text-ink-muted" />
                       </button>
                     );
@@ -106,7 +106,7 @@ export const CommandPalette: React.FC<{ navItems: NavItem[] }> = ({ navItems }) 
               )}
 
               <div>
-                <div className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-ink-muted">People</div>
+                <div className="px-3 py-1 text-[11px] font-medium text-ink-muted">People</div>
                 {filteredPeople.map((p) => (
                   <button
                     key={p.id}
@@ -119,28 +119,28 @@ export const CommandPalette: React.FC<{ navItems: NavItem[] }> = ({ navItems }) 
                       }
                       setCommandOpen(false);
                     }}
-                    className="w-full flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-ink hover:bg-surface-muted transition-colors"
+                    className="w-full flex items-center gap-3 rounded-control px-3 py-2 text-sm text-ink hover:bg-surface-muted transition-colors"
                   >
-                    <User className="h-4 w-4 text-ink-muted" />
+                    <User className="h-4 w-4 text-ink-muted shrink-0" />
                     <div className="flex-1 text-left min-w-0">
                       <div className="font-medium truncate">{p.firstName} {p.lastName}</div>
-                      <div className="text-[11px] text-ink-muted truncate">{p.roleTitle}</div>
+                      <div className="text-xs text-ink-muted truncate">{p.roleTitle}</div>
                     </div>
-                    <span className="text-[10px] uppercase tracking-wider text-ink-muted">{role === 'hr' ? 'Directory' : 'Message'}</span>
+                    <span className="text-[11px] text-ink-muted">{role === 'hr' ? 'Directory' : 'Message'}</span>
                   </button>
                 ))}
               </div>
 
               <div>
-                <div className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-ink-muted">Quick Actions</div>
+                <div className="px-3 py-1 text-[11px] font-medium text-ink-muted">Quick actions</div>
                 <button
                   onClick={() => {
                     switchRole(role === 'hr' ? 'employee' : 'hr');
                     setCommandOpen(false);
                   }}
-                  className="w-full flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-ink hover:bg-surface-muted transition-colors"
+                  className="w-full flex items-center gap-3 rounded-control px-3 py-2 text-sm text-ink hover:bg-surface-muted transition-colors"
                 >
-                  <Repeat className="h-4 w-4 text-violet-600 dark:text-violet-400" />
+                  <Repeat className="h-4 w-4 text-evergreen dark:text-marigold shrink-0" />
                   <span className="flex-1 text-left font-medium">Switch to {role === 'hr' ? 'Employee Portal' : 'HR Admin Portal'}</span>
                 </button>
                 <button
@@ -148,10 +148,10 @@ export const CommandPalette: React.FC<{ navItems: NavItem[] }> = ({ navItems }) 
                     toggleTheme();
                     setCommandOpen(false);
                   }}
-                  className="w-full flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-ink hover:bg-surface-muted transition-colors"
+                  className="w-full flex items-center gap-3 rounded-control px-3 py-2 text-sm text-ink hover:bg-surface-muted transition-colors"
                 >
-                  {theme === 'dark' ? <Sun className="h-4 w-4 text-amber-500" /> : <Moon className="h-4 w-4 text-indigo-500" />}
-                  <span className="flex-1 text-left font-medium">Toggle {theme === 'dark' ? 'Light' : 'Dark'} Theme</span>
+                  {theme === 'dark' ? <Sun className="h-4 w-4 text-marigold shrink-0" /> : <Moon className="h-4 w-4 text-evergreen shrink-0" />}
+                  <span className="flex-1 text-left font-medium">Switch to {theme === 'dark' ? 'light' : 'dark'} theme</span>
                 </button>
               </div>
             </div>

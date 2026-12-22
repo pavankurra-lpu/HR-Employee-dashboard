@@ -18,7 +18,7 @@ export const TrainingPage: React.FC = () => {
     mandatory: false,
     description: '',
     modules: 5,
-    accent: '#4f46e5',
+    accent: '#123C35',
   });
 
   const handleAdd = (e: React.FormEvent) => {
@@ -35,7 +35,7 @@ export const TrainingPage: React.FC = () => {
         title="Training & Learning"
         subtitle="Publish courses, assign mandatory compliance tracks, and monitor completion rates."
         action={
-          <Button variant="gradient" onClick={() => setCourseModal(true)}>
+          <Button variant="primary" onClick={() => setCourseModal(true)}>
             <Plus className="h-4 w-4" /> New Course
           </Button>
         }
@@ -80,7 +80,7 @@ export const TrainingPage: React.FC = () => {
 
       <Card className="p-5">
         <div className="flex items-center gap-2 mb-4">
-          <GraduationCap className="h-4 w-4 text-brand-600 dark:text-brand-400" />
+          <GraduationCap className="h-4 w-4 text-evergreen dark:text-marigold" />
           <h3 className="font-display text-sm font-bold text-ink">Active Enrollments</h3>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -89,7 +89,7 @@ export const TrainingPage: React.FC = () => {
             const crs = courses.find((c) => c.id === en.courseId);
             if (!emp || !crs) return null;
             return (
-              <div key={en.id} className="rounded-xl border border-line p-3 flex items-center gap-3">
+              <div key={en.id} className="rounded-control border border-line p-3 flex items-center gap-3">
                 <Avatar firstName={emp.firstName} lastName={emp.lastName} color={emp.avatarColor} size="sm" />
                 <div className="min-w-0 flex-1">
                   <div className="flex justify-between gap-2">
@@ -122,7 +122,7 @@ export const TrainingPage: React.FC = () => {
           <Textarea label="Description" rows={3} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
           <div className="flex justify-end gap-2">
             <Button type="button" variant="secondary" onClick={() => setCourseModal(false)}>Cancel</Button>
-            <Button type="submit" variant="gradient">Publish Course</Button>
+            <Button type="submit" variant="primary">Publish Course</Button>
           </div>
         </form>
       </Modal>
@@ -135,7 +135,7 @@ export const TrainingPage: React.FC = () => {
           <div className="flex justify-end gap-2">
             <Button variant="secondary" onClick={() => setAssignCourse(null)}>Cancel</Button>
             <Button
-              variant="gradient"
+              variant="primary"
               onClick={() => {
                 if (assignCourse) enrollInCourse(assignCourse.id, assignEmpId);
                 setAssignCourse(null);

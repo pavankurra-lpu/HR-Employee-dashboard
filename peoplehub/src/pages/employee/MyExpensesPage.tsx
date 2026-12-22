@@ -38,7 +38,7 @@ export const MyExpensesPage: React.FC = () => {
         title="My Expenses"
         subtitle="Submit reimbursement claims and track Finance approval status."
         action={
-          <Button variant="gradient" onClick={() => setOpen(true)}>
+          <Button variant="primary" onClick={() => setOpen(true)}>
             <Plus className="h-4 w-4" /> Submit Expense
           </Button>
         }
@@ -59,7 +59,7 @@ export const MyExpensesPage: React.FC = () => {
                 <p className="mt-1 text-xs text-ink-secondary">{formatDate(exp.date)} · {exp.receiptName} · {exp.description}</p>
                 {exp.comment && <p className="mt-1.5 text-[11px] text-ink-muted italic">Note: {exp.comment}</p>}
               </div>
-              <div className="font-display text-lg font-extrabold text-ink tabular-nums">{formatCurrency(exp.amount)}</div>
+              <div className="font-display text-lg font-bold text-ink tabular-nums">{formatCurrency(exp.amount)}</div>
             </Card>
           ))}
         </div>
@@ -86,7 +86,7 @@ export const MyExpensesPage: React.FC = () => {
           <Textarea label="Description" rows={3} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} error={error} />
           <div className="flex justify-end gap-2">
             <Button type="button" variant="secondary" onClick={() => setOpen(false)}>Cancel</Button>
-            <Button type="submit" variant="gradient">Submit Claim</Button>
+            <Button type="submit" variant="primary">Submit Claim</Button>
           </div>
         </form>
       </Modal>

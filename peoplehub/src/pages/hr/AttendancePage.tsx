@@ -53,7 +53,7 @@ export const AttendancePage: React.FC = () => {
         title="Attendance & Shifts"
         subtitle="Daily check-in logs, late arrivals, shift schedules, and the company holiday calendar."
         action={
-          <Button variant="gradient" onClick={() => setHolidayModal(true)}>
+          <Button variant="primary" onClick={() => setHolidayModal(true)}>
             <Plus className="h-4 w-4" /> Add Holiday
           </Button>
         }
@@ -69,7 +69,7 @@ export const AttendancePage: React.FC = () => {
           <Card key={s.label} className="p-4">
             <div className="text-xs font-medium text-ink-secondary">{s.label}</div>
             <div className="mt-1 flex items-baseline justify-between">
-              <span className="font-display text-2xl font-extrabold text-ink tabular-nums">{s.value}</span>
+              <span className="font-display text-2xl font-bold text-ink tabular-nums">{s.value}</span>
               <Badge tone={s.tone}>{formatDate(selectedDate, { month: 'short', day: 'numeric' })}</Badge>
             </div>
           </Card>
@@ -92,7 +92,7 @@ export const AttendancePage: React.FC = () => {
             <select
               value={selectedDate}
               onChange={(e) => setSelectedDate(e.target.value)}
-              className="rounded-xl border border-line bg-surface px-3 py-2 text-xs font-semibold text-ink focus:border-brand-500 focus:outline-none"
+              className="rounded-control border border-line bg-surface px-3 py-2 text-xs font-semibold text-ink focus:border-evergreen focus:outline-none"
             >
               {dates.map((d) => <option key={d} value={d}>{formatDate(d)}</option>)}
             </select>
@@ -102,7 +102,7 @@ export const AttendancePage: React.FC = () => {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Filter employee..."
-                className="w-44 rounded-xl border border-line bg-surface pl-8 pr-3 py-2 text-xs text-ink focus:border-brand-500 focus:outline-none"
+                className="w-44 rounded-control border border-line bg-surface pl-8 pr-3 py-2 text-xs text-ink focus:border-evergreen focus:outline-none"
               />
             </div>
           </div>
@@ -114,7 +114,7 @@ export const AttendancePage: React.FC = () => {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-line bg-surface-muted/50 text-[11px] font-bold uppercase tracking-wider text-ink-muted">
+                <tr className="border-b border-line bg-surface-muted text-[11px] font-bold text-ink-muted">
                   <th className="px-5 py-3">Employee</th>
                   <th className="px-4 py-3">Department</th>
                   <th className="px-4 py-3">Clock In</th>
@@ -129,7 +129,7 @@ export const AttendancePage: React.FC = () => {
                   if (!emp) return null;
                   const dept = departments.find((d) => d.id === emp.department);
                   return (
-                    <tr key={record.id} className="hover:bg-surface-muted/35 transition-colors">
+                    <tr key={record.id} className="hover:bg-canvas/50 transition-colors">
                       <td className="px-5 py-3">
                         <div className="flex items-center gap-2.5">
                           <Avatar firstName={emp.firstName} lastName={emp.lastName} color={emp.avatarColor} size="sm" />
@@ -166,7 +166,7 @@ export const AttendancePage: React.FC = () => {
                     <Badge tone="neutral">{count} assigned</Badge>
                   </div>
                   <h4 className="font-display text-sm font-bold text-ink">{sh.name}</h4>
-                  <p className="mt-1 text-xs font-semibold text-brand-600 dark:text-brand-400 tabular-nums">{sh.startTime} – {sh.endTime}</p>
+                  <p className="mt-1 text-xs font-semibold text-evergreen dark:text-marigold tabular-nums">{sh.startTime} – {sh.endTime}</p>
                   <p className="mt-1 text-[11px] text-ink-muted">{sh.days} · {sh.graceMinutes}m grace</p>
                 </Card>
               );
@@ -176,7 +176,7 @@ export const AttendancePage: React.FC = () => {
             <h3 className="font-display text-sm font-bold text-ink mb-4">Quick Shift Assignment</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {employees.slice(0, 12).map((emp) => (
-                <div key={emp.id} className="flex items-center justify-between gap-3 rounded-xl border border-line p-3">
+                <div key={emp.id} className="flex items-center justify-between gap-3 rounded-control border border-line p-3">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <Avatar firstName={emp.firstName} lastName={emp.lastName} color={emp.avatarColor} size="sm" />
                     <div className="min-w-0">
@@ -187,7 +187,7 @@ export const AttendancePage: React.FC = () => {
                   <select
                     value={emp.shiftId}
                     onChange={(e) => assignShift(emp.id, e.target.value)}
-                    className="rounded-lg border border-line bg-surface-muted px-2.5 py-1.5 text-xs font-medium text-ink focus:outline-none"
+                    className="rounded-control border border-line bg-surface-muted px-2.5 py-1.5 text-xs font-medium text-ink focus:outline-none"
                   >
                     {shifts.map((sh) => <option key={sh.id} value={sh.id}>{sh.name}</option>)}
                   </select>
@@ -202,9 +202,9 @@ export const AttendancePage: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {holidays.map((h) => (
             <Card key={h.id} className="p-4 flex items-start gap-3.5">
-              <div className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-2xl accent-gradient text-white shadow-soft">
-                <span className="text-[9px] font-bold uppercase">{formatDate(h.date, { month: 'short' })}</span>
-                <span className="font-display text-base font-extrabold leading-none">{formatDate(h.date, { day: 'numeric' })}</span>
+              <div className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-panel bg-evergreen text-white ">
+                <span className="text-[9px] font-medium">{formatDate(h.date, { month: 'short' })}</span>
+                <span className="font-display text-base font-bold leading-none">{formatDate(h.date, { day: 'numeric' })}</span>
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between gap-2">
@@ -231,7 +231,7 @@ export const AttendancePage: React.FC = () => {
           <Input label="Description" value={newHoliday.description} onChange={(e) => setNewHoliday({ ...newHoliday, description: e.target.value })} placeholder="Optional note for employees" />
           <div className="flex justify-end gap-2">
             <Button type="button" variant="secondary" onClick={() => setHolidayModal(false)}>Cancel</Button>
-            <Button type="submit" variant="gradient">Add Holiday</Button>
+            <Button type="submit" variant="primary">Add Holiday</Button>
           </div>
         </form>
       </Modal>

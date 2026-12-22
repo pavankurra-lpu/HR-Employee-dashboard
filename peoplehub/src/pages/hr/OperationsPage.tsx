@@ -55,7 +55,7 @@ export const OperationsPage: React.FC = () => {
         subtitle="Helpdesk tickets, company announcements, policies, CSV reports, and role permissions."
         action={
           tab === 'announcements' ? (
-            <Button variant="gradient" onClick={() => setAnnModal(true)}>
+            <Button variant="primary" onClick={() => setAnnModal(true)}>
               <Plus className="h-4 w-4" /> New Announcement
             </Button>
           ) : undefined
@@ -90,7 +90,7 @@ export const OperationsPage: React.FC = () => {
                   <select
                     value={t.status}
                     onChange={(e) => updateTicketStatus(t.id, e.target.value as Ticket['status'])}
-                    className="rounded-lg border border-line bg-surface-muted px-2.5 py-1 text-xs font-semibold"
+                    className="rounded-control border border-line bg-surface-muted px-2.5 py-1 text-xs font-semibold"
                   >
                     <option value="open">Open</option>
                     <option value="in_progress">In Progress</option>
@@ -101,7 +101,7 @@ export const OperationsPage: React.FC = () => {
                 <p className="text-xs text-ink-secondary">{t.description}</p>
                 <p className="text-[11px] text-ink-muted">From {requester ? `${requester.firstName} ${requester.lastName}` : 'Employee'} · {t.category} · {formatRelativeTime(t.createdAt)}</p>
                 {t.responses.length > 0 && (
-                  <div className="space-y-2 rounded-xl bg-surface-muted/50 p-3">
+                  <div className="space-y-2 rounded-control bg-surface-muted p-3">
                     {t.responses.map((r) => {
                       const s = employees.find((e) => e.id === r.senderId);
                       return (
@@ -118,7 +118,7 @@ export const OperationsPage: React.FC = () => {
                     value={replyDrafts[t.id] ?? ''}
                     onChange={(e) => setReplyDrafts({ ...replyDrafts, [t.id]: e.target.value })}
                     placeholder="Write an HR response..."
-                    className="flex-1 rounded-xl border border-line bg-surface px-3 py-1.5 text-xs focus:border-brand-500 focus:outline-none"
+                    className="flex-1 rounded-control border border-line bg-surface px-3 py-1.5 text-xs focus:border-evergreen focus:outline-none"
                   />
                   <Button
                     size="sm"
@@ -149,7 +149,7 @@ export const OperationsPage: React.FC = () => {
                   <span className="text-[11px] text-ink-muted">{formatDate(a.createdAt)}</span>
                 </div>
                 <Button size="icon" variant="ghost" onClick={() => deleteAnnouncement(a.id)} title="Delete">
-                  <Trash2 className="h-4 w-4 text-rose-500" />
+                  <Trash2 className="h-4 w-4 text-coral" />
                 </Button>
               </div>
               <h4 className="font-display text-base font-bold text-ink">{a.title}</h4>
@@ -251,13 +251,13 @@ export const OperationsPage: React.FC = () => {
 
           <Card className="overflow-hidden">
             <div className="flex items-center gap-2 border-b border-line px-5 py-4">
-              <Shield className="h-4 w-4 text-brand-600 dark:text-brand-400" />
+              <Shield className="h-4 w-4 text-evergreen dark:text-marigold" />
               <h3 className="font-display text-sm font-bold text-ink">Role Permissions Matrix</h3>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-line bg-surface-muted/50 text-[11px] font-bold uppercase tracking-wider text-ink-muted">
+                  <tr className="border-b border-line bg-surface-muted text-[11px] font-bold text-ink-muted">
                     <th className="px-5 py-3">Module</th>
                     <th className="px-4 py-3 text-center">HR Admin (View / Edit / Approve)</th>
                     <th className="px-4 py-3 text-center">Employee (View / Create / Edit)</th>
@@ -273,8 +273,8 @@ export const OperationsPage: React.FC = () => {
                             <button
                               key={k}
                               onClick={() => togglePermission(perm.module, 'hrAdmin', k)}
-                              className={`rounded-lg px-2.5 py-1 text-[10px] font-bold uppercase border transition-colors ${
-                                perm.hrAdmin[k] ? 'border-emerald-300 bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300' : 'border-line text-ink-muted'
+                              className={`rounded-control px-2.5 py-1 text-[10px] font-medium border transition-colors ${
+                                perm.hrAdmin[k] ? 'border-moss bg-moss-soft text-moss-ink' : 'border-line text-ink-muted'
                               }`}
                             >
                               {k}
@@ -288,8 +288,8 @@ export const OperationsPage: React.FC = () => {
                             <button
                               key={k}
                               onClick={() => togglePermission(perm.module, 'employee', k)}
-                              className={`rounded-lg px-2.5 py-1 text-[10px] font-bold uppercase border transition-colors ${
-                                perm.employee[k] ? 'border-brand-300 bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300' : 'border-line text-ink-muted'
+                              className={`rounded-control px-2.5 py-1 text-[10px] font-medium border transition-colors ${
+                                perm.employee[k] ? 'border-evergreen bg-evergreen-soft text-evergreen dark:text-[#9FD3C5]' : 'border-line text-ink-muted'
                               }`}
                             >
                               {k}
@@ -320,7 +320,7 @@ export const OperationsPage: React.FC = () => {
           <Toggle checked={annForm.pinned} onChange={(v) => setAnnForm({ ...annForm, pinned: v })} label="Pin announcement to top" />
           <div className="flex justify-end gap-2">
             <Button type="button" variant="secondary" onClick={() => setAnnModal(false)}>Cancel</Button>
-            <Button type="submit" variant="gradient">Publish</Button>
+            <Button type="submit" variant="primary">Publish</Button>
           </div>
         </form>
       </Modal>

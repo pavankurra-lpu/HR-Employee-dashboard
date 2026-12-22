@@ -43,15 +43,15 @@ export const MyPayrollPage: React.FC = () => {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <Card className="p-5">
           <div className="text-xs font-medium text-ink-secondary">Annual Base Salary</div>
-          <div className="mt-1 font-display text-2xl font-extrabold text-ink tabular-nums">{formatCurrency(currentUser.salary.baseAnnual)}</div>
+          <div className="mt-1 font-display text-2xl font-bold text-ink tabular-nums">{formatCurrency(currentUser.salary.baseAnnual)}</div>
         </Card>
         <Card className="p-5">
           <div className="text-xs font-medium text-ink-secondary">Monthly Allowance</div>
-          <div className="mt-1 font-display text-2xl font-extrabold text-ink tabular-nums">{formatCurrency(currentUser.salary.allowanceMonthly)}</div>
+          <div className="mt-1 font-display text-2xl font-bold text-ink tabular-nums">{formatCurrency(currentUser.salary.allowanceMonthly)}</div>
         </Card>
         <Card className="p-5">
           <div className="text-xs font-medium text-ink-secondary">Recent Paid Total</div>
-          <div className="mt-1 font-display text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums">{formatCurrency(ytdNet)}</div>
+          <div className="mt-1 font-display text-2xl font-bold text-moss tabular-nums">{formatCurrency(ytdNet)}</div>
         </Card>
       </div>
 
@@ -59,7 +59,7 @@ export const MyPayrollPage: React.FC = () => {
         {myPayslips.map((ps) => (
           <Card key={ps.id} className="p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
             <div className="flex items-center gap-3.5">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-brand-600 dark:bg-brand-500/15 dark:text-brand-300">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-panel bg-evergreen-soft text-evergreen dark:text-[#9FD3C5]">
                 <CreditCard className="h-5 w-5" />
               </div>
               <div>
@@ -76,8 +76,8 @@ export const MyPayrollPage: React.FC = () => {
             <div className="grid grid-cols-4 gap-4 text-xs">
               <div><div className="text-ink-muted">Base</div><div className="font-bold text-ink tabular-nums">{formatCurrency(ps.basePay)}</div></div>
               <div><div className="text-ink-muted">Bonus</div><div className="font-bold text-ink tabular-nums">{formatCurrency(ps.bonus)}</div></div>
-              <div><div className="text-ink-muted">Tax</div><div className="font-bold text-rose-600 dark:text-rose-400 tabular-nums">-{formatCurrency(ps.deductions)}</div></div>
-              <div><div className="text-ink-muted">Net Pay</div><div className="font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">{formatCurrency(ps.netPay)}</div></div>
+              <div><div className="text-ink-muted">Tax</div><div className="font-bold text-coral-ink tabular-nums">-{formatCurrency(ps.deductions)}</div></div>
+              <div><div className="text-ink-muted">Net Pay</div><div className="font-bold text-moss tabular-nums">{formatCurrency(ps.netPay)}</div></div>
             </div>
 
             <Button size="sm" variant="secondary" onClick={() => handleDownload(ps)}>

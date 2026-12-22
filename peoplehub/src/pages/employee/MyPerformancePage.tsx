@@ -39,7 +39,7 @@ export const MyPerformancePage: React.FC = () => {
             <Button variant="secondary" onClick={() => setFbModal(true)}>
               <MessageSquarePlus className="h-4 w-4" /> Give Feedback
             </Button>
-            <Button variant="gradient" onClick={() => setGoalModal(true)}>
+            <Button variant="primary" onClick={() => setGoalModal(true)}>
               <Plus className="h-4 w-4" /> New Goal
             </Button>
           </>
@@ -65,7 +65,7 @@ export const MyPerformancePage: React.FC = () => {
                   <h4 className="mt-2 font-display text-sm font-bold text-ink">{g.title}</h4>
                   <p className="mt-1 text-xs text-ink-secondary">{g.description}</p>
                 </div>
-                <button onClick={() => deleteGoal(g.id)} className="rounded-lg p-1.5 text-ink-muted hover:text-rose-500">
+                <button onClick={() => deleteGoal(g.id)} className="rounded-control p-1.5 text-ink-muted hover:text-coral">
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
               </div>
@@ -77,7 +77,7 @@ export const MyPerformancePage: React.FC = () => {
                   max={100}
                   value={g.progress}
                   onChange={(e) => updateGoalProgress(g.id, Number(e.target.value))}
-                  className="flex-1 accent-indigo-600"
+                  className="flex-1 accent-evergreen"
                 />
                 <span className="font-display text-sm font-bold text-ink tabular-nums w-10 text-right">{g.progress}%</span>
               </div>
@@ -127,7 +127,7 @@ export const MyPerformancePage: React.FC = () => {
           <Textarea label="Description" rows={3} value={goalForm.description} onChange={(e) => setGoalForm({ ...goalForm, description: e.target.value })} />
           <div className="flex justify-end gap-2">
             <Button type="button" variant="secondary" onClick={() => setGoalModal(false)}>Cancel</Button>
-            <Button type="submit" variant="gradient">Add Goal</Button>
+            <Button type="submit" variant="primary">Add Goal</Button>
           </div>
         </form>
       </Modal>
@@ -158,7 +158,7 @@ export const MyPerformancePage: React.FC = () => {
           <Textarea label="Message" rows={4} value={fbForm.message} onChange={(e) => setFbForm({ ...fbForm, message: e.target.value })} placeholder="Share specific impact or gratitude..." />
           <div className="flex justify-end gap-2">
             <Button type="button" variant="secondary" onClick={() => setFbModal(false)}>Cancel</Button>
-            <Button type="submit" variant="gradient">Send Feedback</Button>
+            <Button type="submit" variant="primary">Send Feedback</Button>
           </div>
         </form>
       </Modal>

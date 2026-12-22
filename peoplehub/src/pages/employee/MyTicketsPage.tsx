@@ -32,7 +32,7 @@ export const MyTicketsPage: React.FC = () => {
         title="HR Helpdesk"
         subtitle="Raise private questions about payroll, benefits, IT hardware, or policies."
         action={
-          <Button variant="gradient" onClick={() => setOpen(true)}>
+          <Button variant="primary" onClick={() => setOpen(true)}>
             <Plus className="h-4 w-4" /> Raise Ticket
           </Button>
         }
@@ -55,7 +55,7 @@ export const MyTicketsPage: React.FC = () => {
               </div>
               <p className="text-xs text-ink-secondary">{t.description}</p>
               {t.responses.length > 0 && (
-                <div className="space-y-2 rounded-xl bg-surface-muted/60 p-3">
+                <div className="space-y-2 rounded-control bg-surface-muted/60 p-3">
                   {t.responses.map((r) => {
                     const s = employees.find((e) => e.id === r.senderId);
                     return (
@@ -72,7 +72,7 @@ export const MyTicketsPage: React.FC = () => {
                   value={drafts[t.id] ?? ''}
                   onChange={(e) => setDrafts({ ...drafts, [t.id]: e.target.value })}
                   placeholder="Add a follow-up note..."
-                  className="flex-1 rounded-xl border border-line bg-surface px-3 py-1.5 text-xs focus:border-brand-500 focus:outline-none"
+                  className="flex-1 rounded-control border border-line bg-surface px-3 py-1.5 text-xs focus:border-evergreen focus:outline-none"
                 />
                 <Button
                   size="sm"
@@ -113,7 +113,7 @@ export const MyTicketsPage: React.FC = () => {
           <Textarea label="Description" rows={4} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
           <div className="flex justify-end gap-2">
             <Button type="button" variant="secondary" onClick={() => setOpen(false)}>Cancel</Button>
-            <Button type="submit" variant="gradient">Submit Ticket</Button>
+            <Button type="submit" variant="primary">Submit Ticket</Button>
           </div>
         </form>
       </Modal>

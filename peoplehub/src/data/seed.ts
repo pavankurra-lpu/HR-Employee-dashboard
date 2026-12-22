@@ -33,7 +33,7 @@ export const DEPARTMENTS: Department[] = [
   {
     id: 'engineering',
     name: 'Engineering',
-    color: '#4f46e5',
+    color: '#123C35',
     leadId: 'emp-02',
     budget: 2450000,
     description: 'Platform architecture, web & mobile applications, infrastructure, and QA.',
@@ -41,7 +41,7 @@ export const DEPARTMENTS: Department[] = [
   {
     id: 'product',
     name: 'Product',
-    color: '#7c3aed',
+    color: '#2D6A5B',
     leadId: 'emp-03',
     budget: 980000,
     description: 'Product strategy, roadmap execution, discovery, and analytics.',
@@ -49,7 +49,7 @@ export const DEPARTMENTS: Department[] = [
   {
     id: 'design',
     name: 'Design',
-    color: '#06b6d4',
+    color: '#F2B33D',
     leadId: 'emp-04',
     budget: 760000,
     description: 'Brand identity, design systems, UX research, and interface craft.',
@@ -57,7 +57,7 @@ export const DEPARTMENTS: Department[] = [
   {
     id: 'marketing',
     name: 'Marketing',
-    color: '#8b5cf6',
+    color: '#8FA89B',
     leadId: 'emp-05',
     budget: 820000,
     description: 'Growth campaigns, content, developer relations, and events.',
@@ -65,7 +65,7 @@ export const DEPARTMENTS: Department[] = [
   {
     id: 'sales',
     name: 'Sales',
-    color: '#0ea5e9',
+    color: '#52796F',
     leadId: 'emp-06',
     budget: 1320000,
     description: 'Enterprise accounts, solutions engineering, and customer expansion.',
@@ -73,7 +73,7 @@ export const DEPARTMENTS: Department[] = [
   {
     id: 'people',
     name: 'People & Ops',
-    color: '#6366f1',
+    color: '#B88428',
     leadId: 'emp-01',
     budget: 640000,
     description: 'Talent acquisition, people operations, total rewards, and culture.',
@@ -81,10 +81,10 @@ export const DEPARTMENTS: Department[] = [
 ];
 
 export const SHIFTS: Shift[] = [
-  { id: 'sh-day', name: 'Core Day', startTime: '09:00', endTime: '17:30', graceMinutes: 15, color: '#4f46e5', days: 'Mon – Fri' },
-  { id: 'sh-flex', name: 'Flex Morning', startTime: '08:00', endTime: '16:30', graceMinutes: 20, color: '#06b6d4', days: 'Mon – Fri' },
-  { id: 'sh-late', name: 'Americas Overlap', startTime: '11:00', endTime: '19:30', graceMinutes: 15, color: '#7c3aed', days: 'Mon – Fri' },
-  { id: 'sh-hybrid', name: 'Support Rotation', startTime: '10:00', endTime: '18:30', graceMinutes: 10, color: '#10b981', days: 'Tue – Sat' },
+  { id: 'sh-day', name: 'Core Day', startTime: '09:00', endTime: '17:30', graceMinutes: 15, color: '#123C35', days: 'Mon – Fri' },
+  { id: 'sh-flex', name: 'Flex Morning', startTime: '08:00', endTime: '16:30', graceMinutes: 20, color: '#2D6A5B', days: 'Mon – Fri' },
+  { id: 'sh-late', name: 'Americas Overlap', startTime: '11:00', endTime: '19:30', graceMinutes: 15, color: '#B88428', days: 'Mon – Fri' },
+  { id: 'sh-hybrid', name: 'Support Rotation', startTime: '10:00', endTime: '18:30', graceMinutes: 10, color: '#52796F', days: 'Tue – Sat' },
 ];
 
 export const HOLIDAYS: Holiday[] = [
@@ -99,8 +99,8 @@ export const HOLIDAYS: Holiday[] = [
 ];
 
 const AVATAR_COLORS = [
-  '#4f46e5', '#7c3aed', '#06b6d4', '#2563eb', '#0891b2',
-  '#6366f1', '#9333ea', '#0284c7', '#4338ca', '#0e7490',
+  '#1E4E45', '#2E6A5B', '#8A6320', '#5E6E66', '#9B4A3B',
+  '#3A5A52', '#6C5B3E', '#254C44', '#74634F', '#3F6E61',
 ];
 
 const RAW_EMPLOYEES: Array<{
@@ -330,16 +330,16 @@ export const JOB_POSTINGS: JobPosting[] = [
 ];
 
 export const CANDIDATES: Candidate[] = [
-  { id: 'cand-1', jobId: 'job-1', name: 'Tessa Lind', email: 'tessa.lind@gmail.com', avatarColor: '#4f46e5', experienceYears: 8, stage: 'interview', rating: 4.8, source: 'Referral', appliedAt: '2026-11-26', interviewDate: '2026-12-23T17:00:00Z', interviewer: 'Marcus Chen', notes: 'Outstanding architecture depth and design-system leadership.' },
-  { id: 'cand-2', jobId: 'job-1', name: 'David Kowalski', email: 'dkowalski@outlook.com', avatarColor: '#7c3aed', experienceYears: 7, stage: 'offer', rating: 4.9, source: 'LinkedIn', appliedAt: '2026-11-22', offerAmount: 196000, offerStatus: 'sent', notes: 'Strong final panel feedback; offer sent Dec 19.' },
-  { id: 'cand-3', jobId: 'job-2', name: 'Camille Laurent', email: 'camille.l@icloud.com', avatarColor: '#06b6d4', experienceYears: 6, stage: 'screening', rating: 4.4, source: 'Portfolio', appliedAt: '2026-12-12', notes: 'Refined visual craft and enterprise SaaS portfolio.' },
-  { id: 'cand-4', jobId: 'job-2', name: 'Rohan Kulkarni', email: 'rohan.k@gmail.com', avatarColor: '#2563eb', experienceYears: 5, stage: 'applied', rating: 4.1, source: 'Career Page', appliedAt: '2026-12-18', notes: 'Strong Figma systems background.' },
-  { id: 'cand-5', jobId: 'job-3', name: 'Jordan Vance', email: 'jvance@proton.me', avatarColor: '#0ea5e9', experienceYears: 9, stage: 'interview', rating: 4.6, source: 'LinkedIn', appliedAt: '2026-12-04', interviewDate: '2026-12-24T15:30:00Z', interviewer: 'Daniel Morales', notes: 'Closed $2.4M ARR in previous role.' },
-  { id: 'cand-6', jobId: 'job-4', name: 'Nora Bergman', email: 'nora.bergman@gmail.com', avatarColor: '#6366f1', experienceYears: 6, stage: 'applied', rating: 4.2, source: 'GitHub', appliedAt: '2026-12-19', notes: 'Contributor to distributed workflow libraries.' },
-  { id: 'cand-7', jobId: 'job-4', name: 'Samuel Adeyemi', email: 'sam.adeyemi@gmail.com', avatarColor: '#9333ea', experienceYears: 7, stage: 'screening', rating: 4.5, source: 'Referral', appliedAt: '2026-12-14', notes: 'Deep Postgres & Go expertise.' },
-  { id: 'cand-8', jobId: 'job-5', name: 'Bianca Torres', email: 'bianca.t@yahoo.com', avatarColor: '#0891b2', experienceYears: 4, stage: 'hired', rating: 4.7, source: 'LinkedIn', appliedAt: '2026-11-18', offerAmount: 128000, offerStatus: 'accepted', notes: 'Starts Jan 11, 2027.' },
-  { id: 'cand-9', jobId: 'job-3', name: 'Kieran Walsh', email: 'kwalsh@gmail.com', avatarColor: '#4338ca', experienceYears: 4, stage: 'offer', rating: 4.5, source: 'Referral', appliedAt: '2026-12-01', offerAmount: 148000, offerStatus: 'draft', notes: 'Finalizing commission accelerator terms.' },
-  { id: 'cand-10', jobId: 'job-1', name: 'Felix Neumann', email: 'f.neumann@gmail.com', avatarColor: '#0e7490', experienceYears: 5, stage: 'rejected', rating: 3.1, source: 'Career Page', appliedAt: '2026-11-29', notes: 'Strong IC, less experience in staff-level systems design.' },
+  { id: 'cand-1', jobId: 'job-1', name: 'Tessa Lind', email: 'tessa.lind@gmail.com', avatarColor: '#123C35', experienceYears: 8, stage: 'interview', rating: 4.8, source: 'Referral', appliedAt: '2026-11-26', interviewDate: '2026-12-23T17:00:00Z', interviewer: 'Marcus Chen', notes: 'Outstanding architecture depth and design-system leadership.' },
+  { id: 'cand-2', jobId: 'job-1', name: 'David Kowalski', email: 'dkowalski@outlook.com', avatarColor: '#2D6A5B', experienceYears: 7, stage: 'offer', rating: 4.9, source: 'LinkedIn', appliedAt: '2026-11-22', offerAmount: 196000, offerStatus: 'sent', notes: 'Strong final panel feedback; offer sent Dec 19.' },
+  { id: 'cand-3', jobId: 'job-2', name: 'Camille Laurent', email: 'camille.l@icloud.com', avatarColor: '#F2B33D', experienceYears: 6, stage: 'screening', rating: 4.4, source: 'Portfolio', appliedAt: '2026-12-12', notes: 'Refined visual craft and enterprise SaaS portfolio.' },
+  { id: 'cand-4', jobId: 'job-2', name: 'Rohan Kulkarni', email: 'rohan.k@gmail.com', avatarColor: '#52796F', experienceYears: 5, stage: 'applied', rating: 4.1, source: 'Career Page', appliedAt: '2026-12-18', notes: 'Strong Figma systems background.' },
+  { id: 'cand-5', jobId: 'job-3', name: 'Jordan Vance', email: 'jvance@proton.me', avatarColor: '#3A6B5C', experienceYears: 9, stage: 'interview', rating: 4.6, source: 'LinkedIn', appliedAt: '2026-12-04', interviewDate: '2026-12-24T15:30:00Z', interviewer: 'Daniel Morales', notes: 'Closed $2.4M ARR in previous role.' },
+  { id: 'cand-6', jobId: 'job-4', name: 'Nora Bergman', email: 'nora.bergman@gmail.com', avatarColor: '#1E4E45', experienceYears: 6, stage: 'applied', rating: 4.2, source: 'GitHub', appliedAt: '2026-12-19', notes: 'Contributor to distributed workflow libraries.' },
+  { id: 'cand-7', jobId: 'job-4', name: 'Samuel Adeyemi', email: 'sam.adeyemi@gmail.com', avatarColor: '#8A6320', experienceYears: 7, stage: 'screening', rating: 4.5, source: 'Referral', appliedAt: '2026-12-14', notes: 'Deep Postgres & Go expertise.' },
+  { id: 'cand-8', jobId: 'job-5', name: 'Bianca Torres', email: 'bianca.t@yahoo.com', avatarColor: '#5E6E66', experienceYears: 4, stage: 'hired', rating: 4.7, source: 'LinkedIn', appliedAt: '2026-11-18', offerAmount: 128000, offerStatus: 'accepted', notes: 'Starts Jan 11, 2027.' },
+  { id: 'cand-9', jobId: 'job-3', name: 'Kieran Walsh', email: 'kwalsh@gmail.com', avatarColor: '#254C44', experienceYears: 4, stage: 'offer', rating: 4.5, source: 'Referral', appliedAt: '2026-12-01', offerAmount: 148000, offerStatus: 'draft', notes: 'Finalizing commission accelerator terms.' },
+  { id: 'cand-10', jobId: 'job-1', name: 'Felix Neumann', email: 'f.neumann@gmail.com', avatarColor: '#6C5B3E', experienceYears: 5, stage: 'rejected', rating: 3.1, source: 'Career Page', appliedAt: '2026-11-29', notes: 'Strong IC, less experience in staff-level systems design.' },
 ];
 
 export const CHECKLIST_TASKS: ChecklistTask[] = [
@@ -436,12 +436,12 @@ export const FEEDBACK_ITEMS: FeedbackItem[] = [
 ];
 
 export const COURSES: Course[] = [
-  { id: 'crs-1', title: 'Security & Privacy Fundamentals 2026', category: 'Compliance', durationHours: 2.5, instructor: 'Omar Hassan', level: 'Beginner', mandatory: true, description: 'Annual SOC 2, phishing defense, and employee data protection essentials.', modules: 5, accent: '#4f46e5' },
-  { id: 'crs-2', title: 'Inclusive Leadership & Coaching', category: 'Leadership', durationHours: 4, instructor: 'Maya Patel', level: 'Intermediate', mandatory: false, description: 'Run high-trust 1:1s, deliver clear feedback, and reduce bias in reviews.', modules: 6, accent: '#7c3aed' },
-  { id: 'crs-3', title: 'Accessible React & Design Systems', category: 'Engineering', durationHours: 5.5, instructor: 'Aarav Sharma', level: 'Advanced', mandatory: false, description: 'WCAG AA contrast, keyboard navigation, ARIA patterns, and token architecture.', modules: 8, accent: '#06b6d4' },
-  { id: 'crs-4', title: 'Product Discovery Interviews', category: 'Product', durationHours: 3, instructor: 'Elena Rostova', level: 'Intermediate', mandatory: false, description: 'Conduct unbiased user research and translate signal into roadmap bets.', modules: 4, accent: '#2563eb' },
-  { id: 'crs-5', title: 'Design Token Architecture in Figma', category: 'Design', durationHours: 3.5, instructor: 'Mateo Silva', level: 'Intermediate', mandatory: false, description: 'Structure semantic variables for multi-theme SaaS products.', modules: 5, accent: '#9333ea' },
-  { id: 'crs-6', title: 'Sustainable Focus & Burnout Prevention', category: 'Wellbeing', durationHours: 1.5, instructor: 'Claire Morgan', level: 'Beginner', mandatory: false, description: 'Practical habits for deep work, async communication, and true disconnection.', modules: 3, accent: '#10b981' },
+  { id: 'crs-1', title: 'Security & Privacy Fundamentals 2026', category: 'Compliance', durationHours: 2.5, instructor: 'Omar Hassan', level: 'Beginner', mandatory: true, description: 'Annual SOC 2, phishing defense, and employee data protection essentials.', modules: 5, accent: '#123C35' },
+  { id: 'crs-2', title: 'Inclusive Leadership & Coaching', category: 'Leadership', durationHours: 4, instructor: 'Maya Patel', level: 'Intermediate', mandatory: false, description: 'Run high-trust 1:1s, deliver clear feedback, and reduce bias in reviews.', modules: 6, accent: '#2D6A5B' },
+  { id: 'crs-3', title: 'Accessible React & Design Systems', category: 'Engineering', durationHours: 5.5, instructor: 'Aarav Sharma', level: 'Advanced', mandatory: false, description: 'WCAG AA contrast, keyboard navigation, ARIA patterns, and token architecture.', modules: 8, accent: '#F2B33D' },
+  { id: 'crs-4', title: 'Product Discovery Interviews', category: 'Product', durationHours: 3, instructor: 'Elena Rostova', level: 'Intermediate', mandatory: false, description: 'Conduct unbiased user research and translate signal into roadmap bets.', modules: 4, accent: '#52796F' },
+  { id: 'crs-5', title: 'Design Token Architecture in Figma', category: 'Design', durationHours: 3.5, instructor: 'Mateo Silva', level: 'Intermediate', mandatory: false, description: 'Structure semantic variables for multi-theme SaaS products.', modules: 5, accent: '#8A6320' },
+  { id: 'crs-6', title: 'Sustainable Focus & Burnout Prevention', category: 'Wellbeing', durationHours: 1.5, instructor: 'Claire Morgan', level: 'Beginner', mandatory: false, description: 'Practical habits for deep work, async communication, and true disconnection.', modules: 3, accent: '#2E6A5B' },
 ];
 
 export const ENROLLMENTS: Enrollment[] = [
@@ -597,8 +597,8 @@ export const CHAT_CHANNELS: ChatChannel[] = [
   { id: 'ch-marketing', name: 'marketing', type: 'channel', department: 'marketing', description: 'Campaigns, content calendar, and event prep.', memberIds: EMPLOYEES.filter((e) => e.department === 'marketing' || e.portalRole === 'hr').map((e) => e.id), unreadCount: 0, pinnedMessageIds: [] },
   { id: 'ch-sales', name: 'sales', type: 'channel', department: 'sales', description: 'Enterprise deals, wins, and playbooks.', memberIds: EMPLOYEES.filter((e) => e.department === 'sales' || e.portalRole === 'hr').map((e) => e.id), unreadCount: 0, pinnedMessageIds: [] },
   { id: 'ch-people', name: 'people-ops', type: 'channel', department: 'people', description: 'Hiring coordination, onboarding, and culture.', memberIds: EMPLOYEES.filter((e) => e.department === 'people').map((e) => e.id), unreadCount: 0, pinnedMessageIds: [] },
-  // Direct messages
-  { id: 'dm-maya-aarav', name: 'Maya Patel', type: 'dm', memberIds: ['emp-01', 'emp-07'], unreadCount: 1, pinnedMessageIds: [] },
+  // Direct messages — strictly pairs; UI always resolves the other member's name
+  { id: 'dm-maya-aarav', name: 'Direct Message', type: 'dm', memberIds: ['emp-01', 'emp-07'], unreadCount: 1, pinnedMessageIds: [] },
   { id: 'dm-marcus', name: 'Marcus Chen', type: 'dm', memberIds: ['emp-01', 'emp-02', 'emp-07'], unreadCount: 0, pinnedMessageIds: [] },
   { id: 'dm-aria', name: 'Aria Bennett', type: 'dm', memberIds: ['emp-01', 'emp-24', 'emp-07'], unreadCount: 0, pinnedMessageIds: [] },
 ];

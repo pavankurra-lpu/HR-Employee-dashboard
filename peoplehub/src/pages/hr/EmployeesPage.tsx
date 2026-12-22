@@ -1,5 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import {
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
   Building2,
   Download,
   Edit3,
@@ -7,6 +10,8 @@ import {
   GitFork,
   History,
   Laptop,
+  LayoutGrid,
+  List,
   Mail,
   MapPin,
   MessageSquare,
@@ -32,7 +37,9 @@ import {
   Select,
   Tabs,
 } from '../../components/ui/Primitives';
-import { TODAY, exportToCsv, formatCurrency, formatDate } from '../../utils/helpers';
+import { TODAY, cn, exportToCsv, formatCurrency, formatDate } from '../../utils/helpers';
+
+type SortKey = 'name' | 'department' | 'location' | 'joinDate' | 'status';
 
 export const EmployeesPage: React.FC = () => {
   const {
@@ -42,15 +49,21 @@ export const EmployeesPage: React.FC = () => {
     addEmployee,
     updateEmployee,
     deactivateEmployee,
+    assignShift,
     createDirectMessage,
     setActiveRoute,
     pushToast,
   } = useAppStore();
 
   const [view, setView] = useState('directory');
+  const [layoutMode, setLayoutMode] = useState<'list' | 'grid'>('list');
   const [search, setSearch] = useState('');
   const [deptFilter, setDeptFilter] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [sortKey, setSortKey] = useState<SortKey>('name');
+  const [sortDir, setSortDir] = useState<'asc' | 'desc'>('asc');
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [bulkShiftId, setBulkShiftId] = useState('sh-day');
   const [selectedEmp, setSelectedEmp] = useState<Employee | null>(null);
   const [drawerTab, setDrawerTab] = useState('details');
   const [formOpen, setFormOpen] = useState(false);
@@ -74,13 +87,62 @@ export const EmployeesPage: React.FC = () => {
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return employees.filter((e) => {
+    const list = employees.filter((e) => {
       if (deptFilter !== 'all' && e.department !== deptFilter) return false;
       if (statusFilter !== 'all' && e.status !== statusFilter) return false;
       if (!q) return true;
       return `${e.firstName} ${e.lastName} ${e.email} ${e.roleTitle} ${e.code} ${e.location}`.toLowerCase().includes(q);
     });
-  }, [employees, search, deptFilter, statusFilter]);
+    return [...list].sort((a, b) => {
+      const mul = sortDir === 'asc' ? 1 : -1;
+      if (sortKey === 'name') return `${a.firstName} ${a.lastName}`.localeCompare(`${b.firstName} ${b.lastName}`) * mul;
+      return String(a[sortKey]).localeCompare(String(b[sortKey])) * mul;
+    });
+  }, [employees, search, deptFilter, statusFilter, sortKey, sortDir]);
+
+  const toggleSort = (key: SortKey) => {
+    if (sortKey === key) setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'));
+    else {
+      setSortKey(key);
+      setSortDir('asc');
+    }
+  };
+
+  const SortIcon = ({ col }: { col: SortKey }) => {
+    if (sortKey !== col) return <ArrowUpDown className="h-3 w-3 text-ink-muted" />;
+    return sortDir === 'asc' ? <ArrowUp className="h-3 w-3 text-evergreen dark:text-marigold" /> : <ArrowDown className="h-3 w-3 text-evergreen dark:text-marigold" />;
+  };
+
+  const allSelected = filtered.length > 0 && filtered.every((e) => selectedIds.includes(e.id));
+
+  const toggleSelectAll = () => {
+    if (allSelected) setSelectedIds([]);
+    else setSelectedIds(filtered.map((e) => e.id));
+  };
+
+  const toggleSelectOne = (id: string) => {
+    setSelectedIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  };
+
+  const handleBulkExport = () => {
+    const rows = employees.filter((e) => selectedIds.includes(e.id));
+    exportToCsv(
+      'peoplehub_selected_employees.csv',
+      ['Code', 'Name', 'Email', 'Department', 'Title', 'Status', 'Location'],
+      rows.map((e) => [e.code, `${e.firstName} ${e.lastName}`, e.email, e.department, e.roleTitle, e.status, e.location])
+    );
+    pushToast({ title: `Exported ${rows.length} selected employees`, variant: 'success' });
+  };
+
+  const handleBulkShift = () => {
+    selectedIds.forEach((id) => assignShift(id, bulkShiftId));
+    setSelectedIds([]);
+  };
+
+  const handleBulkDeactivate = () => {
+    selectedIds.forEach((id) => deactivateEmployee(id));
+    setSelectedIds([]);
+  };
 
   const statusTone = (status: EmploymentStatus) => {
     if (status === 'active') return 'success';
@@ -92,17 +154,9 @@ export const EmployeesPage: React.FC = () => {
   const openAdd = () => {
     setEditingEmp(null);
     setForm({
-      firstName: '',
-      lastName: '',
-      email: '',
-      phone: '+1 (415) 555-0192',
-      roleTitle: '',
-      department: 'engineering',
-      workMode: 'Hybrid',
-      location: 'San Francisco, CA',
-      baseAnnual: 130000,
-      status: 'active',
-      shiftId: 'sh-day',
+      firstName: '', lastName: '', email: '', phone: '+1 (415) 555-0192', roleTitle: '',
+      department: 'engineering', workMode: 'Hybrid', location: 'San Francisco, CA',
+      baseAnnual: 130000, status: 'active', shiftId: 'sh-day',
     });
     setFormError('');
     setFormOpen(true);
@@ -111,17 +165,9 @@ export const EmployeesPage: React.FC = () => {
   const openEdit = (emp: Employee) => {
     setEditingEmp(emp);
     setForm({
-      firstName: emp.firstName,
-      lastName: emp.lastName,
-      email: emp.email,
-      phone: emp.phone,
-      roleTitle: emp.roleTitle,
-      department: emp.department,
-      workMode: emp.workMode,
-      location: emp.location,
-      baseAnnual: emp.salary.baseAnnual,
-      status: emp.status,
-      shiftId: emp.shiftId,
+      firstName: emp.firstName, lastName: emp.lastName, email: emp.email, phone: emp.phone,
+      roleTitle: emp.roleTitle, department: emp.department, workMode: emp.workMode,
+      location: emp.location, baseAnnual: emp.salary.baseAnnual, status: emp.status, shiftId: emp.shiftId,
     });
     setFormError('');
     setFormOpen(true);
@@ -135,50 +181,28 @@ export const EmployeesPage: React.FC = () => {
     }
     if (editingEmp) {
       updateEmployee(editingEmp.id, {
-        firstName: form.firstName.trim(),
-        lastName: form.lastName.trim(),
-        email: form.email.trim(),
-        phone: form.phone.trim(),
-        roleTitle: form.roleTitle.trim(),
-        department: form.department,
-        workMode: form.workMode,
-        location: form.location.trim(),
-        status: form.status,
-        shiftId: form.shiftId,
+        firstName: form.firstName.trim(), lastName: form.lastName.trim(), email: form.email.trim(),
+        phone: form.phone.trim(), roleTitle: form.roleTitle.trim(), department: form.department,
+        workMode: form.workMode, location: form.location.trim(), status: form.status, shiftId: form.shiftId,
         salary: { ...editingEmp.salary, baseAnnual: Number(form.baseAnnual) || editingEmp.salary.baseAnnual },
       });
-      setSelectedEmp((prev) => (prev && prev.id === editingEmp.id ? { ...prev, ...form } : prev));
     } else {
       addEmployee({
-        firstName: form.firstName.trim(),
-        lastName: form.lastName.trim(),
-        email: form.email.trim(),
-        phone: form.phone.trim(),
-        avatarColor: '#4f46e5',
-        roleTitle: form.roleTitle.trim(),
-        department: form.department,
-        portalRole: form.department === 'people' ? 'hr' : 'employee',
+        firstName: form.firstName.trim(), lastName: form.lastName.trim(), email: form.email.trim(),
+        phone: form.phone.trim(), avatarColor: '#1E4E45', roleTitle: form.roleTitle.trim(),
+        department: form.department, portalRole: form.department === 'people' ? 'hr' : 'employee',
         managerId: departments.find((d) => d.id === form.department)?.leadId ?? null,
-        status: form.status,
-        workMode: form.workMode,
-        location: form.location.trim(),
-        joinDate: TODAY,
-        birthDate: '06-15',
-        onlineStatus: 'online',
-        shiftId: form.shiftId,
-        bio: `${form.roleTitle} in ${form.department}.`,
-        emergencyContact: 'Not provided',
+        status: form.status, workMode: form.workMode, location: form.location.trim(),
+        joinDate: TODAY, birthDate: '06-15', onlineStatus: 'online', shiftId: form.shiftId,
+        bio: `${form.roleTitle} in ${form.department}.`, emergencyContact: 'Not provided',
         leaveBalance: {
-          annual: { total: 20, used: 0 },
-          sick: { total: 10, used: 0 },
-          casual: { total: 6, used: 0 },
-          parental: { total: 60, used: 0 },
+          annual: { total: 20, used: 0 }, sick: { total: 10, used: 0 },
+          casual: { total: 6, used: 0 }, parental: { total: 60, used: 0 },
         },
         salary: {
           baseAnnual: Number(form.baseAnnual) || 120000,
           bonusAnnual: Math.round((Number(form.baseAnnual) || 120000) * 0.1),
-          allowanceMonthly: 500,
-          deductionPct: 22,
+          allowanceMonthly: 500, deductionPct: 22,
         },
       });
     }
@@ -188,33 +212,25 @@ export const EmployeesPage: React.FC = () => {
   const handleExport = () => {
     exportToCsv(
       'peoplehub_employees.csv',
-      ['Code', 'Name', 'Email', 'Department', 'Title', 'Status', 'Work Mode', 'Location', 'Join Date', 'Base Annual'],
+      ['Code', 'Name', 'Email', 'Department', 'Title', 'Status', 'Work mode', 'Location', 'Join date', 'Base annual'],
       filtered.map((e) => [e.code, `${e.firstName} ${e.lastName}`, e.email, e.department, e.roleTitle, e.status, e.workMode, e.location, e.joinDate, e.salary.baseAnnual])
     );
-    pushToast({ title: 'Directory exported', description: `${filtered.length} employees saved to CSV.`, variant: 'success' });
+    pushToast({ title: `Exported ${filtered.length} employees to CSV`, variant: 'success' });
   };
 
-  // Recursive org chart node renderer
-  const topLeaders = useMemo(
-    () => employees.filter((e) => !e.managerId && e.status !== 'inactive'),
-    [employees]
-  );
+  const topLeaders = useMemo(() => employees.filter((e) => !e.managerId && e.status !== 'inactive'), [employees]);
 
   const renderOrgBranch = (leader: Employee) => {
     const reports = employees.filter((e) => e.managerId === leader.id && e.status !== 'inactive');
     const dept = departments.find((d) => d.id === leader.department);
     return (
       <div key={leader.id} className="flex flex-col items-center">
-        <Card
-          hover
-          onClick={() => { setSelectedEmp(leader); setDrawerTab('details'); }}
-          className="w-60 p-3.5 text-center border-t-4"
-        >
-          <div className="mx-auto mb-2 flex justify-center">
+        <Card hover onClick={() => { setSelectedEmp(leader); setDrawerTab('details'); }} className="w-60 p-4 text-center">
+          <div className="mb-2 flex justify-center">
             <Avatar firstName={leader.firstName} lastName={leader.lastName} color={leader.avatarColor} size="md" status={leader.onlineStatus} />
           </div>
           <div className="font-display text-sm font-bold text-ink truncate">{leader.firstName} {leader.lastName}</div>
-          <div className="text-[11px] text-ink-secondary truncate">{leader.roleTitle}</div>
+          <div className="text-xs text-ink-secondary truncate">{leader.roleTitle}</div>
           <div className="mt-2 flex items-center justify-center gap-1.5">
             <Badge tone="brand">{dept?.name}</Badge>
             <Badge tone="neutral">{reports.length} reports</Badge>
@@ -223,17 +239,17 @@ export const EmployeesPage: React.FC = () => {
         {reports.length > 0 && (
           <div className="mt-3 flex flex-col items-center w-full">
             <div className="h-5 w-px bg-line-strong" />
-            <div className="flex flex-wrap justify-center gap-3 pt-2 border-t border-line-strong w-full max-w-5xl">
+            <div className="flex flex-wrap justify-center gap-3 pt-3 border-t border-line-strong w-full max-w-5xl">
               {reports.map((r) => (
                 <button
                   key={r.id}
                   onClick={() => { setSelectedEmp(r); setDrawerTab('details'); }}
-                  className="flex items-center gap-2.5 rounded-2xl border border-line bg-surface px-3 py-2 text-left hover:border-brand-500/40 hover:shadow-soft transition-all w-52"
+                  className="flex items-center gap-2.5 rounded-panel border border-line bg-surface px-3 py-2.5 text-left hover:border-evergreen transition-colors w-52"
                 >
                   <Avatar firstName={r.firstName} lastName={r.lastName} color={r.avatarColor} size="sm" status={r.onlineStatus} />
                   <div className="min-w-0">
-                    <div className="truncate text-xs font-bold text-ink">{r.firstName} {r.lastName}</div>
-                    <div className="truncate text-[10px] text-ink-muted">{r.roleTitle}</div>
+                    <div className="truncate text-xs font-semibold text-ink">{r.firstName} {r.lastName}</div>
+                    <div className="truncate text-[11px] text-ink-muted">{r.roleTitle}</div>
                   </div>
                 </button>
               ))}
@@ -245,7 +261,7 @@ export const EmployeesPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <SectionHeader
         title="Employees"
         subtitle={`${employees.filter((e) => e.status !== 'inactive').length} active members across ${departments.length} departments`}
@@ -254,47 +270,40 @@ export const EmployeesPage: React.FC = () => {
             <Button variant="secondary" onClick={handleExport}>
               <Download className="h-4 w-4" /> Export CSV
             </Button>
-            <Button variant="gradient" onClick={openAdd}>
-              <Plus className="h-4 w-4" /> Add Employee
+            <Button variant="primary" onClick={openAdd}>
+              <Plus className="h-4 w-4" /> Add employee
             </Button>
           </>
         }
       />
 
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+      {/* Controls Bar */}
+      <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
         <Tabs
           tabs={[
             { id: 'directory', label: 'Directory', count: filtered.length, icon: <Users className="h-3.5 w-3.5" /> },
-            { id: 'org', label: 'Org Chart', icon: <GitFork className="h-3.5 w-3.5" /> },
+            { id: 'org', label: 'Org chart', icon: <GitFork className="h-3.5 w-3.5" /> },
           ]}
           active={view}
           onChange={setView}
         />
 
         {view === 'directory' && (
-          <div className="flex flex-col sm:flex-row gap-2">
-            <div className="relative">
-              <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-ink-muted" />
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="relative flex-1 sm:flex-initial">
+              <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-ink-muted" />
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search name, role, ID..."
-                className="w-full sm:w-64 rounded-xl border border-line bg-surface pl-9 pr-3 py-2 text-sm text-ink placeholder:text-ink-muted focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+                className="w-full sm:w-56 control-input pl-8 pr-3 py-1.5 text-xs"
               />
             </div>
-            <select
-              value={deptFilter}
-              onChange={(e) => setDeptFilter(e.target.value)}
-              className="rounded-xl border border-line bg-surface px-3 py-2 text-sm text-ink focus:border-brand-500 focus:outline-none"
-            >
+            <select value={deptFilter} onChange={(e) => setDeptFilter(e.target.value)} className="control-input px-2.5 py-1.5 text-xs">
               <option value="all">All departments</option>
               {departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
             </select>
-            <select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              className="rounded-xl border border-line bg-surface px-3 py-2 text-sm text-ink focus:border-brand-500 focus:outline-none"
-            >
+            <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="control-input px-2.5 py-1.5 text-xs">
               <option value="all">All statuses</option>
               <option value="active">Active</option>
               <option value="on_leave">On leave</option>
@@ -302,73 +311,129 @@ export const EmployeesPage: React.FC = () => {
               <option value="offboarding">Offboarding</option>
               <option value="inactive">Inactive</option>
             </select>
+            <div className="inline-flex rounded-control border border-line bg-surface p-0.5">
+              <button
+                onClick={() => setLayoutMode('list')}
+                aria-label="List view"
+                className={cn('rounded-[4px] p-1.5 transition-colors', layoutMode === 'list' ? 'bg-evergreen text-white' : 'text-ink-muted hover:text-ink')}
+              >
+                <List className="h-3.5 w-3.5" />
+              </button>
+              <button
+                onClick={() => setLayoutMode('grid')}
+                aria-label="Grid view"
+                className={cn('rounded-[4px] p-1.5 transition-colors', layoutMode === 'grid' ? 'bg-evergreen text-white' : 'text-ink-muted hover:text-ink')}
+              >
+                <LayoutGrid className="h-3.5 w-3.5" />
+              </button>
+            </div>
           </div>
         )}
       </div>
+
+      {/* Bulk Action Bar */}
+      {view === 'directory' && selectedIds.length > 0 && (
+        <div className="rounded-control border border-marigold bg-marigold-soft px-4 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <span className="text-xs font-semibold text-marigold-ink">{selectedIds.length} selected</span>
+          <div className="flex flex-wrap items-center gap-2">
+            <select value={bulkShiftId} onChange={(e) => setBulkShiftId(e.target.value)} className="control-input px-2 py-1 text-xs">
+              {shifts.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+            </select>
+            <Button size="sm" variant="secondary" onClick={handleBulkShift}>Assign shift</Button>
+            <Button size="sm" variant="secondary" onClick={handleBulkExport}>Export selected</Button>
+            <Button size="sm" variant="danger" onClick={handleBulkDeactivate}>Deactivate</Button>
+            <Button size="sm" variant="ghost" onClick={() => setSelectedIds([])}>Clear</Button>
+          </div>
+        </div>
+      )}
 
       {view === 'directory' ? (
         filtered.length === 0 ? (
           <EmptyState
             icon={<Users className="h-5 w-5" />}
             title="No employees match those filters"
-            description="Try adjusting your search query or resetting the department and status filters."
-            action={
-              <Button variant="secondary" onClick={() => { setSearch(''); setDeptFilter('all'); setStatusFilter('all'); }}>
-                Clear filters
-              </Button>
-            }
+            description="Adjust your search query or reset the department and status filters."
+            action={<Button variant="secondary" onClick={() => { setSearch(''); setDeptFilter('all'); setStatusFilter('all'); }}>Clear filters</Button>}
           />
-        ) : (
-          <Card className="overflow-hidden">
-            <div className="overflow-x-auto">
+        ) : layoutMode === 'list' ? (
+          <section className="panel-surface overflow-hidden">
+            <div className="overflow-auto max-h-[68vh]">
               <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="border-b border-line bg-surface-muted/50 text-[11px] font-bold uppercase tracking-wider text-ink-muted">
-                    <th className="px-5 py-3">Employee</th>
-                    <th className="px-4 py-3">Department</th>
-                    <th className="px-4 py-3">Work Mode</th>
-                    <th className="px-4 py-3">Location</th>
-                    <th className="px-4 py-3">Status</th>
-                    <th className="px-4 py-3 text-right">Actions</th>
+                <thead className="sticky top-0 z-10 bg-surface-muted border-b border-line text-xs font-medium text-ink-secondary">
+                  <tr>
+                    <th className="w-10 px-4 py-2.5">
+                      <input type="checkbox" checked={allSelected} onChange={toggleSelectAll} aria-label="Select all employees" className="accent-evergreen rounded" />
+                    </th>
+                    <th className="px-3 py-2.5">
+                      <button onClick={() => toggleSort('name')} className="inline-flex items-center gap-1 hover:text-ink">
+                        Employee <SortIcon col="name" />
+                      </button>
+                    </th>
+                    <th className="px-3 py-2.5">
+                      <button onClick={() => toggleSort('department')} className="inline-flex items-center gap-1 hover:text-ink">
+                        Department <SortIcon col="department" />
+                      </button>
+                    </th>
+                    <th className="px-3 py-2.5">
+                      <button onClick={() => toggleSort('location')} className="inline-flex items-center gap-1 hover:text-ink">
+                        Location <SortIcon col="location" />
+                      </button>
+                    </th>
+                    <th className="px-3 py-2.5">
+                      <button onClick={() => toggleSort('joinDate')} className="inline-flex items-center gap-1 hover:text-ink">
+                        Joined <SortIcon col="joinDate" />
+                      </button>
+                    </th>
+                    <th className="px-3 py-2.5">
+                      <button onClick={() => toggleSort('status')} className="inline-flex items-center gap-1 hover:text-ink">
+                        Status <SortIcon col="status" />
+                      </button>
+                    </th>
+                    <th className="px-4 py-2.5 text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-line">
                   {filtered.map((emp) => {
                     const dept = departments.find((d) => d.id === emp.department);
+                    const checked = selectedIds.includes(emp.id);
                     return (
                       <tr
                         key={emp.id}
                         onClick={() => { setSelectedEmp(emp); setDrawerTab('details'); }}
-                        className="hover:bg-surface-muted/40 transition-colors cursor-pointer"
+                        className={cn(
+                          'transition-colors cursor-pointer',
+                          checked ? 'bg-evergreen-soft/45' : 'hover:bg-canvas/60'
+                        )}
                       >
-                        <td className="px-5 py-3.5">
-                          <div className="flex items-center gap-3">
+                        <td className="px-4 py-2.5" onClick={(e) => e.stopPropagation()}>
+                          <input type="checkbox" checked={checked} onChange={() => toggleSelectOne(emp.id)} aria-label={`Select ${emp.firstName} ${emp.lastName}`} className="accent-evergreen rounded" />
+                        </td>
+                        <td className="px-3 py-2.5">
+                          <div className="flex items-center gap-2.5">
                             <Avatar firstName={emp.firstName} lastName={emp.lastName} color={emp.avatarColor} size="sm" status={emp.onlineStatus} />
                             <div className="min-w-0">
-                              <div className="font-semibold text-sm text-ink truncate">{emp.firstName} {emp.lastName}</div>
-                              <div className="text-xs text-ink-muted truncate">{emp.roleTitle} · {emp.code}</div>
+                              <div className="font-semibold text-[13px] text-ink truncate leading-tight">{emp.firstName} {emp.lastName}</div>
+                              <div className="text-[11px] text-ink-muted truncate">{emp.roleTitle} · {emp.code}</div>
                             </div>
                           </div>
                         </td>
-                        <td className="px-4 py-3.5">
-                          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-secondary">
-                            <span className="h-2 w-2 rounded-full" style={{ backgroundColor: dept?.color }} />
+                        <td className="px-3 py-2.5">
+                          <span className="inline-flex items-center gap-1.5 text-xs text-ink-secondary whitespace-nowrap">
+                            <span className="h-2 w-2 rounded-full shrink-0" style={{ backgroundColor: dept?.color }} />
                             {dept?.name}
                           </span>
                         </td>
-                        <td className="px-4 py-3.5 text-xs text-ink-secondary">{emp.workMode}</td>
-                        <td className="px-4 py-3.5 text-xs text-ink-secondary">{emp.location}</td>
-                        <td className="px-4 py-3.5">
-                          <Badge tone={statusTone(emp.status)} dot>{emp.status.replace('_', ' ')}</Badge>
-                        </td>
-                        <td className="px-4 py-3.5 text-right" onClick={(e) => e.stopPropagation()}>
-                          <div className="inline-flex items-center gap-1">
+                        <td className="px-3 py-2.5 text-xs text-ink-secondary whitespace-nowrap">{emp.location}</td>
+                        <td className="px-3 py-2.5 text-xs tabular-nums text-ink-secondary whitespace-nowrap">{formatDate(emp.joinDate, { month: 'short', year: 'numeric' })}</td>
+                        <td className="px-3 py-2.5"><Badge tone={statusTone(emp.status)} dot>{emp.status.replace('_', ' ')}</Badge></td>
+                        <td className="px-4 py-2.5 text-right whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
+                          <div className="inline-flex items-center gap-0.5">
                             <Button size="icon" variant="ghost" title="Edit employee" onClick={() => openEdit(emp)}>
                               <Edit3 className="h-3.5 w-3.5" />
                             </Button>
                             {emp.status !== 'inactive' && (
                               <Button size="icon" variant="ghost" title="Deactivate" onClick={() => setConfirmDeactivate(emp)}>
-                                <UserMinus className="h-3.5 w-3.5 text-rose-500" />
+                                <UserMinus className="h-3.5 w-3.5 text-coral" />
                               </Button>
                             )}
                           </div>
@@ -379,15 +444,43 @@ export const EmployeesPage: React.FC = () => {
                 </tbody>
               </table>
             </div>
-          </Card>
+          </section>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+            {filtered.map((emp) => {
+              const dept = departments.find((d) => d.id === emp.department);
+              return (
+                <Card
+                  key={emp.id}
+                  hover
+                  onClick={() => { setSelectedEmp(emp); setDrawerTab('details'); }}
+                  className="p-4 flex flex-col justify-between gap-3"
+                >
+                  <div className="flex items-start gap-3">
+                    <Avatar firstName={emp.firstName} lastName={emp.lastName} color={emp.avatarColor} size="md" status={emp.onlineStatus} />
+                    <div className="min-w-0 flex-1">
+                      <div className="truncate font-display text-sm font-bold text-ink">{emp.firstName} {emp.lastName}</div>
+                      <div className="truncate text-xs text-ink-secondary">{emp.roleTitle}</div>
+                      <div className="mt-1 text-[11px] text-ink-muted">{emp.location}</div>
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between pt-3 border-t border-line">
+                    <span className="inline-flex items-center gap-1.5 text-xs text-ink-secondary">
+                      <span className="h-2 w-2 rounded-full" style={{ backgroundColor: dept?.color }} />
+                      {dept?.name}
+                    </span>
+                    <Badge tone={statusTone(emp.status)} dot>{emp.status.replace('_', ' ')}</Badge>
+                  </div>
+                </Card>
+              );
+            })}
+          </div>
         )
       ) : (
-        <div className="space-y-8">
-          {topLeaders.map((leader) => renderOrgBranch(leader))}
-        </div>
+        <div className="space-y-8 py-2">{topLeaders.map((leader) => renderOrgBranch(leader))}</div>
       )}
 
-      {/* Employee Profile Drawer */}
+      {/* Profile Drawer */}
       <Drawer
         open={Boolean(selectedEmp)}
         onClose={() => setSelectedEmp(null)}
@@ -401,27 +494,18 @@ export const EmployeesPage: React.FC = () => {
           const shift = shifts.find((s) => s.id === live.shiftId);
           return (
             <div className="space-y-5">
-              <div className="flex items-center justify-between gap-4 rounded-2xl border border-line bg-surface-muted/40 p-4">
-                <div className="flex items-center gap-3.5">
+              <div className="flex items-center justify-between gap-4 rounded-panel border border-line bg-canvas/60 p-4">
+                <div className="flex items-center gap-3.5 min-w-0">
                   <Avatar firstName={live.firstName} lastName={live.lastName} color={live.avatarColor} size="lg" status={live.onlineStatus} />
-                  <div>
+                  <div className="min-w-0">
                     <Badge tone={statusTone(live.status)} dot>{live.status.replace('_', ' ')}</Badge>
-                    <p className="mt-1.5 text-xs text-ink-secondary flex items-center gap-1.5"><Building2 className="h-3.5 w-3.5" /> {dept?.name}</p>
-                    <p className="text-xs text-ink-secondary flex items-center gap-1.5"><MapPin className="h-3.5 w-3.5" /> {live.location} ({live.workMode})</p>
+                    <p className="mt-1.5 text-xs text-ink-secondary flex items-center gap-1.5 truncate"><Building2 className="h-3.5 w-3.5 shrink-0" /> {dept?.name}</p>
+                    <p className="text-xs text-ink-secondary flex items-center gap-1.5 truncate"><MapPin className="h-3.5 w-3.5 shrink-0" /> {live.location} ({live.workMode})</p>
                   </div>
                 </div>
-                <div className="flex flex-col gap-1.5">
-                  <Button size="sm" variant="secondary" onClick={() => openEdit(live)}>
-                    <Edit3 className="h-3.5 w-3.5" /> Edit
-                  </Button>
-                  <Button
-                    size="sm"
-                    onClick={() => {
-                      createDirectMessage(live.id);
-                      setSelectedEmp(null);
-                      setActiveRoute('chat');
-                    }}
-                  >
+                <div className="flex flex-col gap-1.5 shrink-0">
+                  <Button size="sm" variant="secondary" onClick={() => openEdit(live)}><Edit3 className="h-3.5 w-3.5" /> Edit</Button>
+                  <Button size="sm" onClick={() => { createDirectMessage(live.id); setSelectedEmp(null); setActiveRoute('chat'); }}>
                     <MessageSquare className="h-3.5 w-3.5" /> Message
                   </Button>
                 </div>
@@ -429,7 +513,7 @@ export const EmployeesPage: React.FC = () => {
 
               <Tabs
                 tabs={[
-                  { id: 'details', label: 'Job Details' },
+                  { id: 'details', label: 'Job details' },
                   { id: 'documents', label: 'Documents', count: live.documents.length },
                   { id: 'history', label: 'History', count: live.history.length },
                 ]}
@@ -442,22 +526,22 @@ export const EmployeesPage: React.FC = () => {
                   <p className="text-sm text-ink-secondary leading-relaxed">{live.bio}</p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                     {[
-                      { label: 'Work Email', value: live.email, icon: Mail },
+                      { label: 'Work email', value: live.email, icon: Mail },
                       { label: 'Phone', value: live.phone, icon: Phone },
-                      { label: 'Manager', value: manager ? `${manager.firstName} ${manager.lastName}` : 'Executive Team', icon: Users },
-                      { label: 'Join Date', value: formatDate(live.joinDate), icon: History },
-                      { label: 'Shift Schedule', value: shift ? `${shift.name} (${shift.startTime}–${shift.endTime})` : 'Standard', icon: Building2 },
-                      { label: 'Annual Base', value: formatCurrency(live.salary.baseAnnual), icon: FileText },
+                      { label: 'Manager', value: manager ? `${manager.firstName} ${manager.lastName}` : 'Executive team', icon: Users },
+                      { label: 'Join date', value: formatDate(live.joinDate), icon: History },
+                      { label: 'Shift schedule', value: shift ? `${shift.name} (${shift.startTime}–${shift.endTime})` : 'Standard', icon: Building2 },
+                      { label: 'Annual base', value: formatCurrency(live.salary.baseAnnual), icon: FileText },
                     ].map((row) => (
-                      <div key={row.label} className="rounded-xl border border-line p-3">
-                        <div className="text-[10px] font-semibold uppercase tracking-wider text-ink-muted">{row.label}</div>
+                      <div key={row.label} className="rounded-control border border-line p-3">
+                        <div className="text-[11px] text-ink-muted">{row.label}</div>
                         <div className="mt-1 font-semibold text-ink truncate">{row.value}</div>
                       </div>
                     ))}
                   </div>
-                  <div className="rounded-xl border border-line p-3.5">
-                    <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-ink-muted mb-2">
-                      <Laptop className="h-3.5 w-3.5" /> Assigned Assets
+                  <div className="rounded-control border border-line p-3.5">
+                    <div className="flex items-center gap-1.5 text-xs font-medium text-ink-muted mb-2">
+                      <Laptop className="h-3.5 w-3.5" /> Assigned assets
                     </div>
                     <div className="flex flex-wrap gap-1.5">
                       {live.assets.map((a) => <Badge key={a} tone="neutral">{a}</Badge>)}
@@ -472,17 +556,17 @@ export const EmployeesPage: React.FC = () => {
                     <EmptyState icon={<FileText className="h-5 w-5" />} title="No documents uploaded" description="Contracts, tax forms, and IDs appear here once uploaded." />
                   ) : (
                     live.documents.map((doc) => (
-                      <div key={doc.id} className="flex items-center justify-between gap-3 rounded-xl border border-line p-3">
+                      <div key={doc.id} className="flex items-center justify-between gap-3 rounded-control border border-line p-3">
                         <div className="flex items-center gap-3 min-w-0">
-                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-500/15 dark:text-brand-300">
+                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-evergreen-soft text-evergreen dark:text-[#9FD3C5]">
                             <FileText className="h-4 w-4" />
                           </div>
                           <div className="min-w-0">
-                            <p className="truncate text-xs font-bold text-ink">{doc.name}</p>
+                            <p className="truncate text-xs font-semibold text-ink">{doc.name}</p>
                             <p className="text-[11px] text-ink-muted">{doc.category} · {doc.size} · {formatDate(doc.uploadedAt)}</p>
                           </div>
                         </div>
-                        <Badge tone="brand">Verified</Badge>
+                        <Badge tone="success">Verified</Badge>
                       </div>
                     ))
                   )}
@@ -493,9 +577,9 @@ export const EmployeesPage: React.FC = () => {
                 <div className="space-y-3 border-l-2 border-line pl-4 ml-2">
                   {live.history.map((h) => (
                     <div key={h.id} className="relative">
-                      <span className="absolute -left-[22px] top-1 h-2.5 w-2.5 rounded-full bg-brand-600 ring-4 ring-surface" />
-                      <div className="text-[11px] font-semibold text-ink-muted">{formatDate(h.date)}</div>
-                      <div className="text-sm font-bold text-ink">{h.title}</div>
+                      <span className="absolute -left-[22px] top-1 h-2.5 w-2.5 rounded-full bg-evergreen ring-4 ring-surface" />
+                      <div className="text-[11px] text-ink-muted">{formatDate(h.date)}</div>
+                      <div className="text-sm font-semibold text-ink">{h.title}</div>
                       <p className="text-xs text-ink-secondary mt-0.5">{h.description}</p>
                     </div>
                   ))}
@@ -506,14 +590,7 @@ export const EmployeesPage: React.FC = () => {
         })()}
       </Drawer>
 
-      {/* Add / Edit Modal */}
-      <Modal
-        open={formOpen}
-        onClose={() => setFormOpen(false)}
-        title={editingEmp ? `Edit ${editingEmp.firstName} ${editingEmp.lastName}` : 'Add New Employee'}
-        subtitle="Changes sync instantly with the Employee portal and Org Chart."
-        size="lg"
-      >
+      <Modal open={formOpen} onClose={() => setFormOpen(false)} title={editingEmp ? `Edit ${editingEmp.firstName} ${editingEmp.lastName}` : 'Add new employee'} subtitle="Changes sync immediately with the Employee portal and Org chart." size="lg">
         <form onSubmit={handleSave} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Input label="First name" value={form.firstName} onChange={(e) => setForm({ ...form, firstName: e.target.value })} placeholder="Jordan" />
@@ -534,15 +611,15 @@ export const EmployeesPage: React.FC = () => {
             <Select label="Status" value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value as EmploymentStatus })}>
               <option value="active">Active</option>
               <option value="onboarding">Onboarding</option>
-              <option value="on_leave">On Leave</option>
+              <option value="on_leave">On leave</option>
               <option value="offboarding">Offboarding</option>
               <option value="inactive">Inactive</option>
             </Select>
           </div>
-          {formError && <p className="text-xs font-medium text-rose-600 dark:text-rose-400">{formError}</p>}
+          {formError && <p className="text-xs font-medium text-coral-ink">{formError}</p>}
           <div className="flex justify-end gap-2 pt-2">
             <Button type="button" variant="secondary" onClick={() => setFormOpen(false)}>Cancel</Button>
-            <Button type="submit" variant="gradient">{editingEmp ? 'Save Changes' : 'Add Employee'}</Button>
+            <Button type="submit" variant="primary">{editingEmp ? 'Save changes' : 'Add employee'}</Button>
           </div>
         </form>
       </Modal>
@@ -556,7 +633,7 @@ export const EmployeesPage: React.FC = () => {
             if (selectedEmp?.id === confirmDeactivate.id) setSelectedEmp(null);
           }
         }}
-        title="Deactivate Employee Profile"
+        title="Deactivate employee profile"
         description={`Are you sure you want to deactivate ${confirmDeactivate?.firstName} ${confirmDeactivate?.lastName}? They will be marked inactive and removed from active headcount.`}
         confirmLabel="Deactivate"
       />

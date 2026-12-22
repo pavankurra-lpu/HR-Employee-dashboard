@@ -45,18 +45,18 @@ export const MyAttendancePage: React.FC = () => {
         <Card className="p-4">
           <div className="text-xs font-medium text-ink-secondary">Assigned Shift</div>
           <div className="mt-1 font-display text-lg font-bold text-ink">{myShift?.name ?? 'Core Day'}</div>
-          <div className="text-xs text-brand-600 dark:text-brand-400 font-semibold mt-0.5 tabular-nums">
+          <div className="text-xs text-evergreen dark:text-marigold font-semibold mt-0.5 tabular-nums">
             {myShift?.startTime} – {myShift?.endTime} ({myShift?.days})
           </div>
         </Card>
         <Card className="p-4">
           <div className="text-xs font-medium text-ink-secondary">Logged Hours (Recent)</div>
-          <div className="mt-1 font-display text-2xl font-extrabold text-ink tabular-nums">{totalHours}h</div>
+          <div className="mt-1 font-display text-2xl font-bold text-ink tabular-nums">{totalHours}h</div>
           <div className="text-xs text-ink-muted mt-0.5 flex items-center gap-1"><Clock className="h-3 w-3" /> Across {myLogs.length} working days</div>
         </Card>
         <Card className="p-4">
           <div className="text-xs font-medium text-ink-secondary">Late Arrivals</div>
-          <div className="mt-1 font-display text-2xl font-extrabold text-ink tabular-nums">{lateCount}</div>
+          <div className="mt-1 font-display text-2xl font-bold text-ink tabular-nums">{lateCount}</div>
           <div className="text-xs text-ink-muted mt-0.5 flex items-center gap-1"><Calendar className="h-3 w-3" /> {myShift?.graceMinutes ?? 15}m grace window</div>
         </Card>
       </div>
@@ -65,7 +65,7 @@ export const MyAttendancePage: React.FC = () => {
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-line bg-surface-muted/50 text-[11px] font-bold uppercase tracking-wider text-ink-muted">
+              <tr className="border-b border-line bg-surface-muted text-[11px] font-bold text-ink-muted">
                 <th className="px-5 py-3">Date</th>
                 <th className="px-4 py-3">Clock In</th>
                 <th className="px-4 py-3">Clock Out</th>
@@ -76,7 +76,7 @@ export const MyAttendancePage: React.FC = () => {
             </thead>
             <tbody className="divide-y divide-line">
               {myLogs.map((r) => (
-                <tr key={r.id} className="hover:bg-surface-muted/35">
+                <tr key={r.id} className="hover:bg-canvas/50">
                   <td className="px-5 py-3 text-xs font-bold text-ink">{formatDate(r.date, { weekday: 'short', month: 'short', day: 'numeric' })}</td>
                   <td className="px-4 py-3 text-xs tabular-nums text-ink">{r.clockIn ?? '—'}</td>
                   <td className="px-4 py-3 text-xs tabular-nums text-ink">{r.clockOut ?? (r.clockIn ? 'In progress' : '—')}</td>

@@ -59,8 +59,8 @@ export const LeavePage: React.FC = () => {
               <button
                 key={s}
                 onClick={() => setFilter(s)}
-                className={`rounded-xl px-3 py-1.5 text-xs font-semibold capitalize transition-colors ${
-                  filter === s ? 'bg-brand-600 text-white' : 'bg-surface border border-line text-ink-secondary hover:bg-surface-muted'
+                className={`rounded-control px-3 py-1.5 text-xs font-semibold capitalize transition-colors ${
+                  filter === s ? 'bg-evergreen text-white' : 'bg-surface border border-line text-ink-secondary hover:bg-surface-muted'
                 }`}
               >
                 {s}
@@ -95,7 +95,7 @@ export const LeavePage: React.FC = () => {
                       </p>
                       <p className="mt-1 text-xs text-ink-secondary">{req.reason}</p>
                       {req.comment && (
-                        <p className="mt-2 rounded-xl bg-surface-muted/70 px-3 py-1.5 text-[11px] text-ink-secondary italic">
+                        <p className="mt-2 rounded-control bg-surface-muted/70 px-3 py-1.5 text-[11px] text-ink-secondary italic">
                           HR note: “{req.comment}”
                         </p>
                       )}
@@ -104,7 +104,7 @@ export const LeavePage: React.FC = () => {
                   {req.status === 'pending' && (
                     <div className="flex items-center gap-2 shrink-0">
                       <Button size="sm" variant="secondary" onClick={() => openDecision(req, 'rejected')}>
-                        <X className="h-3.5 w-3.5 text-rose-500" /> Reject
+                        <X className="h-3.5 w-3.5 text-coral" /> Reject
                       </Button>
                       <Button size="sm" variant="primary" onClick={() => openDecision(req, 'approved')}>
                         <Check className="h-3.5 w-3.5" /> Approve
@@ -123,7 +123,7 @@ export const LeavePage: React.FC = () => {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-line bg-surface-muted/50 text-[11px] font-bold uppercase tracking-wider text-ink-muted">
+                <tr className="border-b border-line bg-surface-muted text-[11px] font-bold text-ink-muted">
                   <th className="px-5 py-3">Employee</th>
                   <th className="px-4 py-3">Annual Remaining</th>
                   <th className="px-4 py-3">Sick Remaining</th>
@@ -135,7 +135,7 @@ export const LeavePage: React.FC = () => {
                 {employees.slice(0, 20).map((emp) => {
                   const annLeft = emp.leaveBalance.annual.total - emp.leaveBalance.annual.used;
                   return (
-                    <tr key={emp.id} className="hover:bg-surface-muted/35">
+                    <tr key={emp.id} className="hover:bg-canvas/50">
                       <td className="px-5 py-3">
                         <div className="flex items-center gap-2.5">
                           <Avatar firstName={emp.firstName} lastName={emp.lastName} color={emp.avatarColor} size="sm" />

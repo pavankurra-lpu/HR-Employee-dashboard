@@ -47,7 +47,7 @@ export const MyTrainingPage: React.FC = () => {
                     )}
                   </div>
                 ) : (
-                  <Button variant="gradient" size="sm" className="w-full" onClick={() => enrollInCourse(c.id)}>
+                  <Button variant="primary" size="sm" className="w-full" onClick={() => enrollInCourse(c.id)}>
                     Enroll in Course
                   </Button>
                 )}

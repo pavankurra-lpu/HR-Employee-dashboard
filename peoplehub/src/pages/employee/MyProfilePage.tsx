@@ -39,7 +39,7 @@ export const MyProfilePage: React.FC = () => {
         title="Profile & Documents"
         subtitle="Keep your personal details up to date and securely upload verification files."
         action={
-          <Button variant="gradient" onClick={() => setDocModal(true)}>
+          <Button variant="primary" onClick={() => setDocModal(true)}>
             <Upload className="h-4 w-4" /> Upload Document
           </Button>
         }
@@ -78,8 +78,8 @@ export const MyProfilePage: React.FC = () => {
             <h3 className="font-display text-sm font-bold text-ink">My Documents</h3>
             <div className="space-y-2">
               {currentUser.documents.map((doc) => (
-                <div key={doc.id} className="flex items-center gap-3 rounded-xl border border-line p-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-500/15 dark:text-brand-300">
+                <div key={doc.id} className="flex items-center gap-3 rounded-control border border-line p-3">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-evergreen-soft text-evergreen dark:text-[#9FD3C5]">
                     <FileText className="h-4 w-4" />
                   </div>
                   <div className="min-w-0 flex-1">
@@ -93,7 +93,7 @@ export const MyProfilePage: React.FC = () => {
 
           <Card className="p-5 space-y-3">
             <div className="flex items-center gap-2">
-              <Laptop className="h-4 w-4 text-cyan-600 dark:text-cyan-400" />
+              <Laptop className="h-4 w-4 text-evergreen dark:text-marigold" />
               <h3 className="font-display text-sm font-bold text-ink">Assigned Company Assets</h3>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -115,7 +115,7 @@ export const MyProfilePage: React.FC = () => {
           </Select>
           <div className="flex justify-end gap-2">
             <Button type="button" variant="secondary" onClick={() => setDocModal(false)}>Cancel</Button>
-            <Button type="submit" variant="gradient">Upload File</Button>
+            <Button type="submit" variant="primary">Upload File</Button>
           </div>
         </form>
       </Modal>

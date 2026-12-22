@@ -38,7 +38,7 @@ export const OnboardingPage: React.FC = () => {
         subtitle="Track task checklists, document collection, access provisioning, and asset handovers."
         action={
           <Button
-            variant="gradient"
+            variant="primary"
             onClick={() => {
               setForm((f) => ({ ...f, employeeId: flowEmployees[0]?.id ?? employees[0].id }));
               setModalOpen(true);
@@ -82,18 +82,18 @@ export const OnboardingPage: React.FC = () => {
                   <span>{done} of {tasks.length} tasks completed</span>
                   <span>Joined {formatDate(emp.joinDate, { month: 'short', day: 'numeric', year: 'numeric' })}</span>
                 </div>
-                <ProgressBar value={pct} color={flow === 'onboarding' ? 'accent-gradient' : 'bg-amber-500'} />
+                <ProgressBar value={pct} color={flow === 'onboarding' ? 'bg-evergreen' : 'bg-marigold'} />
               </div>
 
               <div className="space-y-2">
                 {tasks.map((task) => (
                   <div
                     key={task.id}
-                    className="flex items-center gap-3 rounded-xl border border-line bg-surface-muted/40 px-3 py-2.5 group"
+                    className="flex items-center gap-3 rounded-control border border-line bg-canvas/50 px-3 py-2.5 group"
                   >
                     <button onClick={() => toggleChecklistTask(task.id)} className="shrink-0">
                       {task.completed ? (
-                        <CheckCircle2 className="h-4.5 w-4.5 text-emerald-500" />
+                        <CheckCircle2 className="h-4.5 w-4.5 text-moss" />
                       ) : (
                         <Circle className="h-4.5 w-4.5 text-ink-muted hover:text-brand-600" />
                       )}
@@ -106,7 +106,7 @@ export const OnboardingPage: React.FC = () => {
                     </div>
                     <button
                       onClick={() => deleteChecklistTask(task.id)}
-                      className="opacity-0 group-hover:opacity-100 rounded-lg p-1 text-ink-muted hover:text-rose-500 transition-opacity"
+                      className="opacity-0 group-hover:opacity-100 rounded-control p-1 text-ink-muted hover:text-coral transition-opacity"
                       title="Delete task"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
@@ -116,7 +116,7 @@ export const OnboardingPage: React.FC = () => {
               </div>
 
               <div className="pt-2 border-t border-line flex items-center gap-1.5 flex-wrap">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-ink-muted mr-1">Assets:</span>
+                <span className="text-[10px] font-bold text-ink-muted mr-1">Assets:</span>
                 {emp.assets.map((a) => <Badge key={a} tone="neutral">{a}</Badge>)}
               </div>
             </Card>
@@ -143,7 +143,7 @@ export const OnboardingPage: React.FC = () => {
           <Input label="Owner" value={form.owner} onChange={(e) => setForm({ ...form, owner: e.target.value })} />
           <div className="flex justify-end gap-2">
             <Button type="button" variant="secondary" onClick={() => setModalOpen(false)}>Cancel</Button>
-            <Button type="submit" variant="gradient">Add Task</Button>
+            <Button type="submit" variant="primary">Add Task</Button>
           </div>
         </form>
       </Modal>

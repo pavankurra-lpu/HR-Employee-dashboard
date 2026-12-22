@@ -424,4 +424,6 @@ export interface ToastItem {
   title: string;
   description?: string;
   variant: 'success' | 'error' | 'info' | 'warning';
+  actionLabel?: string;
+  onAction?: () => void;
 }

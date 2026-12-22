@@ -36,7 +36,7 @@ export const MyLeavePage: React.FC = () => {
         title="My Leave"
         subtitle="Check your personal leave balances and track approval status in real time."
         action={
-          <Button variant="gradient" onClick={() => setOpen(true)}>
+          <Button variant="primary" onClick={() => setOpen(true)}>
             <Plus className="h-4 w-4" /> Apply for Leave
           </Button>
         }
@@ -45,9 +45,9 @@ export const MyLeavePage: React.FC = () => {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {(
           [
-            { key: 'annual', label: 'Annual Leave', color: 'bg-brand-600' },
-            { key: 'sick', label: 'Sick Leave', color: 'bg-cyan-500' },
-            { key: 'casual', label: 'Casual Leave', color: 'bg-violet-500' },
+            { key: 'annual', label: 'Annual Leave', color: 'bg-evergreen' },
+            { key: 'sick', label: 'Sick Leave', color: 'bg-moss' },
+            { key: 'casual', label: 'Casual Leave', color: 'bg-marigold' },
             { key: 'parental', label: 'Parental Leave', color: 'bg-emerald-500' },
           ] as const
         ).map((item) => {
@@ -57,7 +57,7 @@ export const MyLeavePage: React.FC = () => {
             <Card key={item.key} className="p-4">
               <div className="text-xs font-medium text-ink-secondary">{item.label}</div>
               <div className="mt-1 flex items-baseline gap-1.5">
-                <span className="font-display text-2xl font-extrabold text-ink tabular-nums">{left}</span>
+                <span className="font-display text-2xl font-bold text-ink tabular-nums">{left}</span>
                 <span className="text-xs text-ink-muted">/ {b.total} days left</span>
               </div>
               <ProgressBar value={(left / b.total) * 100} color={item.color} className="mt-3" height="h-1.5" />
@@ -90,7 +90,7 @@ export const MyLeavePage: React.FC = () => {
               </div>
               <p className="mt-2 text-xs text-ink-secondary">{req.reason}</p>
               {req.comment && (
-                <p className="mt-2 rounded-xl bg-surface-muted/70 px-3 py-2 text-[11px] text-ink-secondary">
+                <p className="mt-2 rounded-control bg-surface-muted/70 px-3 py-2 text-[11px] text-ink-secondary">
                   <span className="font-semibold text-ink">HR Comment:</span> {req.comment}
                 </p>
               )}
@@ -112,7 +112,7 @@ export const MyLeavePage: React.FC = () => {
             <Input label="End date" type="date" value={form.endDate} onChange={(e) => setForm({ ...form, endDate: e.target.value })} />
           </div>
           {daysPreview > 0 && (
-            <div className="rounded-xl bg-brand-50 dark:bg-brand-500/15 px-3 py-2 text-xs font-semibold text-brand-700 dark:text-brand-300">
+            <div className="rounded-control bg-evergreen-soft px-3 py-2 text-xs font-semibold text-evergreen dark:text-[#9FD3C5]">
               Total duration: {daysPreview} day(s)
             </div>
           )}
@@ -126,7 +126,7 @@ export const MyLeavePage: React.FC = () => {
           />
           <div className="flex justify-end gap-2">
             <Button type="button" variant="secondary" onClick={() => setOpen(false)}>Cancel</Button>
-            <Button type="submit" variant="gradient">Submit Request</Button>
+            <Button type="submit" variant="primary">Submit Request</Button>
           </div>
         </form>
       </Modal>

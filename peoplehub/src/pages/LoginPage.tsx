@@ -1,20 +1,39 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowRight, CheckCircle2, Lock, Mail, Moon, Shield, Sparkles, Sun, User } from 'lucide-react';
+import { ArrowRight, Lock, Mail, Moon, Sun } from 'lucide-react';
 import { DEMO_EMPLOYEE_ID, DEMO_HR_ID, useAppStore } from '../store/AppStore';
 import { Role } from '../types';
 import { Avatar, Button, Input } from '../components/ui/Primitives';
-import { cn } from '../utils/helpers';
+import { cn, getInitials } from '../utils/helpers';
+
+// Soft portrait tile tones tuned to sit calmly on evergreen #123C35
+const TILE_TONES = [
+  { bg: '#1B5047', ring: 'rgba(242,179,61,0.22)' },
+  { bg: '#235A4E', ring: 'rgba(233,240,236,0.14)' },
+  { bg: '#2D4F47', ring: 'rgba(242,179,61,0.16)' },
+  { bg: '#18443C', ring: 'rgba(233,240,236,0.16)' },
+  { bg: '#3B5C53', ring: 'rgba(242,179,61,0.20)' },
+];
 
 export const LoginPage: React.FC = () => {
   const { login, theme, toggleTheme, employees } = useAppStore();
   const [selectedRole, setSelectedRole] = useState<Role>('hr');
   const [email, setEmail] = useState('maya.patel@peoplehub.io');
-  const [password, setPassword] = useState('••••••••••••');
+  const [password, setPassword] = useState('peoplehub2026');
   const [error, setError] = useState('');
 
   const hrUser = employees.find((e) => e.id === DEMO_HR_ID);
   const empUser = employees.find((e) => e.id === DEMO_EMPLOYEE_ID);
+
+  // Build 3 calm columns of portrait tiles for the mosaic
+  const mosaicCols = useMemo(() => {
+    const sample = employees.slice(0, 12);
+    return [
+      sample.slice(0, 4),
+      sample.slice(4, 8),
+      sample.slice(8, 12),
+    ];
+  }, [employees]);
 
   const handleRoleSwitch = (nextRole: Role) => {
     setSelectedRole(nextRole);
@@ -25,7 +44,7 @@ export const LoginPage: React.FC = () => {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!email.includes('@')) {
-      setError('Please enter a valid work email address.');
+      setError('Enter a valid work email address.');
       return;
     }
     if (password.length < 4) {
@@ -36,198 +55,227 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-canvas mesh-hero grain-overlay flex flex-col justify-between p-4 sm:p-8 relative overflow-hidden">
-      {/* Top minimal bar */}
-      <div className="relative z-10 flex items-center justify-between max-w-6xl w-full mx-auto">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl accent-gradient text-white shadow-glow font-display font-extrabold text-base">
-            P
-          </div>
-          <div>
-            <div className="font-display text-lg font-extrabold tracking-tight text-ink leading-none">
-              People<span className="accent-text">Hub</span>
+    <div className="min-h-screen w-full grid grid-cols-1 lg:grid-cols-12 bg-surface paper-grain overflow-x-hidden">
+      {/* Left Evergreen Portrait Mosaic Panel */}
+      <section className="relative z-10 lg:col-span-7 bg-evergreen-fixed text-[#F1F4F2] flex flex-col justify-between overflow-hidden px-6 py-8 sm:px-10 lg:px-14 lg:py-12 min-h-[300px] lg:min-h-screen">
+        {/* Top brand mark */}
+        <div className="relative z-20 flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-8 w-8 items-center justify-center rounded-control bg-marigold text-[#15211E] font-display text-sm font-extrabold">
+              P
             </div>
-            <div className="text-[10px] font-semibold uppercase tracking-widest text-ink-muted mt-0.5">
-              Connected Workforce OS
-            </div>
+            <span className="font-display text-lg font-bold tracking-tight">PeopleHub</span>
           </div>
+
+          <button
+            onClick={toggleTheme}
+            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            className="lg:hidden rounded-control border border-white/15 p-2 text-[#D8E4DF] hover:bg-white/10 transition-colors"
+          >
+            {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+          </button>
         </div>
-        <button
-          onClick={toggleTheme}
-          aria-label="Toggle color theme"
-          className="rounded-xl border border-line glass-surface p-2.5 text-ink-secondary hover:text-ink transition-colors"
+
+        {/* Slowly Animated Portrait Mosaic (Desktop) */}
+        <div
+          aria-hidden="true"
+          className="hidden lg:grid grid-cols-3 gap-4 absolute inset-x-10 top-24 bottom-36 overflow-hidden pointer-events-none select-none"
+          style={{
+            maskImage: 'linear-gradient(to bottom, transparent 0%, black 14%, black 82%, transparent 100%)',
+            WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, black 14%, black 82%, transparent 100%)',
+          }}
         >
-          {theme === 'dark' ? <Sun className="h-4.5 w-4.5" /> : <Moon className="h-4.5 w-4.5" />}
-        </button>
-      </div>
-
-      {/* Main split */}
-      <div className="relative z-10 my-8 grid max-w-6xl w-full mx-auto gap-10 lg:grid-cols-12 items-center">
-        {/* Left editorial pitch */}
-        <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.35 }}
-          className="lg:col-span-6 space-y-6"
-        >
-          <div className="inline-flex items-center gap-2 rounded-full border border-brand-200/80 bg-surface/75 px-3.5 py-1.5 text-xs font-semibold text-brand-700 shadow-soft dark:border-brand-500/30 dark:text-brand-300">
-            <Sparkles className="h-3.5 w-3.5" />
-            Two connected portals · Shared live store
-          </div>
-
-          <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-ink leading-[1.08]">
-            Calm, modern HR built for <span className="accent-text">people-first</span> teams.
-          </h1>
-          <p className="text-base text-ink-secondary max-w-lg leading-relaxed">
-            Switch seamlessly between the HR Admin command center and Employee self-service portal. Approve leaves, run payroll, track goals, and chat in real time with 40 teammates across 6 departments.
-          </p>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
-            {[
-              { value: '40', label: 'Active employees' },
-              { value: '6', label: 'Departments' },
-              { value: '100%', label: 'Synced live' },
-            ].map((stat) => (
-              <div key={stat.label} className="rounded-2xl border border-line bg-surface/65 backdrop-blur-sm p-4">
-                <div className="font-display text-2xl font-extrabold text-ink">{stat.value}</div>
-                <div className="text-xs text-ink-muted mt-0.5">{stat.label}</div>
-              </div>
-            ))}
-          </div>
-
-          <ul className="space-y-2 text-sm text-ink-secondary">
-            {[
-              'Leave, payroll, expenses & chat stay synced across portals',
-              'Role-aware permissions & private employee records',
-              'Keyboard-first command palette (⌘K) and full dark mode',
-            ].map((line) => (
-              <li key={line} className="flex items-center gap-2.5">
-                <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0" />
-                <span>{line}</span>
-              </li>
-            ))}
-          </ul>
-        </motion.div>
-
-        {/* Right glass sign-in card */}
-        <motion.div
-          initial={{ opacity: 0, y: 20, scale: 0.98 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 0.38, delay: 0.08 }}
-          className="lg:col-span-6 flex justify-center lg:justify-end"
-        >
-          <div className="w-full max-w-md rounded-3xl border border-line glass-surface shadow-elevated p-6 sm:p-8 space-y-6">
-            <div>
-              <h2 className="font-display text-xl font-bold text-ink">Sign in to PeopleHub</h2>
-              <p className="mt-1 text-xs text-ink-secondary">Choose a portal role or jump straight in with a demo account.</p>
-            </div>
-
-            {/* Role switch */}
-            <div className="grid grid-cols-2 gap-1.5 rounded-2xl bg-surface-muted p-1 border border-line">
-              {(
-                [
-                  { id: 'hr', label: 'HR Admin', icon: Shield },
-                  { id: 'employee', label: 'Employee', icon: User },
-                ] as const
-              ).map((r) => {
-                const Icon = r.icon;
-                const active = selectedRole === r.id;
+          {mosaicCols.map((col, colIdx) => (
+            <div
+              key={colIdx}
+              className={cn(
+                'flex flex-col gap-4',
+                colIdx === 1 ? 'mosaic-col-down pt-8' : 'mosaic-col-up'
+              )}
+            >
+              {col.map((emp, idx) => {
+                const tone = TILE_TONES[(colIdx * 3 + idx) % TILE_TONES.length];
+                const isFeatured = (colIdx === 0 && idx === 1) || (colIdx === 2 && idx === 2);
                 return (
-                  <button
-                    key={r.id}
-                    type="button"
-                    onClick={() => handleRoleSwitch(r.id)}
-                    className={cn(
-                      'relative flex items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-semibold transition-colors',
-                      active ? 'text-ink' : 'text-ink-muted hover:text-ink'
-                    )}
+                  <div
+                    key={emp.id}
+                    style={{
+                      backgroundColor: tone.bg,
+                      borderColor: isFeatured ? '#F2B33D' : tone.ring,
+                    }}
+                    className="rounded-panel border p-4 flex flex-col justify-between min-h-[146px]"
                   >
-                    {active && (
-                      <motion.span
-                        layoutId="login-role-pill"
-                        transition={{ type: 'spring', stiffness: 450, damping: 34 }}
-                        className="absolute inset-0 rounded-xl bg-surface shadow-soft border border-line"
+                    <div className="flex items-start justify-between">
+                      <span
+                        style={{ backgroundColor: isFeatured ? '#F2B33D' : emp.avatarColor }}
+                        className={cn(
+                          'flex h-12 w-12 items-center justify-center rounded-full font-display text-base font-bold',
+                          isFeatured ? 'text-[#15211E]' : 'text-[#F4F7F5]'
+                        )}
+                      >
+                        {getInitials(emp.firstName, emp.lastName)}
+                      </span>
+                      <span
+                        className={cn(
+                          'h-2 w-2 rounded-full mt-1',
+                          emp.onlineStatus === 'online' ? 'bg-[#6CC4A8]' : 'bg-white/25'
+                        )}
                       />
-                    )}
-                    <Icon className={cn('relative z-10 h-4 w-4', active && 'text-brand-600 dark:text-brand-400')} />
-                    <span className="relative z-10">{r.label}</span>
-                  </button>
+                    </div>
+                    <div className="mt-4">
+                      <p className="font-display text-sm font-semibold text-[#F4F7F5] leading-snug truncate">
+                        {emp.firstName} {emp.lastName}
+                      </p>
+                      <p className="text-xs text-[#A9C0B8] truncate">{emp.roleTitle}</p>
+                    </div>
+                  </div>
                 );
               })}
             </div>
+          ))}
+        </div>
 
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="relative">
-                <Input
-                  label="Work email"
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="name@peoplehub.io"
-                  className="pl-10"
-                />
-                <Mail className="pointer-events-none absolute left-3.5 top-[34px] h-4 w-4 text-ink-muted" />
-              </div>
+        {/* Compact Portrait Row (Mobile) */}
+        <div className="lg:hidden relative z-20 my-6 flex items-center -space-x-2">
+          {employees.slice(0, 7).map((emp, idx) => (
+            <span
+              key={emp.id}
+              style={{ backgroundColor: idx === 2 ? '#F2B33D' : emp.avatarColor }}
+              className={cn(
+                'flex h-10 w-10 items-center justify-center rounded-full border-2 border-evergreen-fixed font-display text-xs font-bold',
+                idx === 2 ? 'text-[#15211E]' : 'text-white'
+              )}
+            >
+              {getInitials(emp.firstName, emp.lastName)}
+            </span>
+          ))}
+        </div>
 
-              <div className="relative">
-                <Input
-                  label="Password"
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter password"
-                  className="pl-10"
-                  error={error}
-                />
-                <Lock className="pointer-events-none absolute left-3.5 top-[34px] h-4 w-4 text-ink-muted" />
-              </div>
+        {/* One short headline */}
+        <div className="relative z-20 max-w-md">
+          <h1 className="font-display text-3xl sm:text-4xl lg:text-[44px] font-bold tracking-tight leading-[1.08] text-[#F4F7F5]">
+            A calmer way to run your office.
+          </h1>
+        </div>
+      </section>
 
-              <Button type="submit" variant="gradient" size="lg" className="w-full">
-                Enter {selectedRole === 'hr' ? 'HR Admin Portal' : 'Employee Portal'}
-                <ArrowRight className="h-4 w-4" />
-              </Button>
-            </form>
+      {/* Right Clean Sign-In Panel */}
+      <section className="relative z-10 lg:col-span-5 bg-surface flex flex-col justify-between px-6 py-8 sm:px-10 lg:px-14 lg:py-10">
+        <div className="hidden lg:flex justify-end">
+          <button
+            onClick={toggleTheme}
+            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            className="inline-flex items-center gap-1.5 rounded-control border border-line px-2.5 py-1.5 text-xs font-medium text-ink-secondary hover:bg-surface-muted hover:text-ink transition-colors"
+          >
+            {theme === 'dark' ? <Sun className="h-3.5 w-3.5 text-marigold" /> : <Moon className="h-3.5 w-3.5 text-evergreen" />}
+            {theme === 'dark' ? 'Light' : 'Dark'}
+          </button>
+        </div>
 
-            {/* Demo accounts */}
-            <div className="space-y-2.5 pt-2 border-t border-line">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">One-click demo accounts</p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {hrUser && (
-                  <button
-                    type="button"
-                    onClick={() => login('hr', hrUser.id)}
-                    className="flex items-center gap-2.5 rounded-2xl border border-line bg-surface p-2.5 text-left hover:border-brand-500/40 hover:shadow-soft transition-all"
-                  >
-                    <Avatar firstName={hrUser.firstName} lastName={hrUser.lastName} color={hrUser.avatarColor} size="sm" />
-                    <div className="min-w-0">
-                      <div className="truncate text-xs font-bold text-ink">{hrUser.firstName} {hrUser.lastName}</div>
-                      <div className="truncate text-[10px] font-medium text-brand-600 dark:text-brand-400">HR Admin</div>
-                    </div>
-                  </button>
-                )}
-                {empUser && (
-                  <button
-                    type="button"
-                    onClick={() => login('employee', empUser.id)}
-                    className="flex items-center gap-2.5 rounded-2xl border border-line bg-surface p-2.5 text-left hover:border-cyan-500/40 hover:shadow-soft transition-all"
-                  >
-                    <Avatar firstName={empUser.firstName} lastName={empUser.lastName} color={empUser.avatarColor} size="sm" />
-                    <div className="min-w-0">
-                      <div className="truncate text-xs font-bold text-ink">{empUser.firstName} {empUser.lastName}</div>
-                      <div className="truncate text-[10px] font-medium text-cyan-600 dark:text-cyan-400">Employee</div>
-                    </div>
-                  </button>
-                )}
-              </div>
+        <div className="w-full max-w-sm mx-auto my-auto py-4 lg:py-0 space-y-6">
+          <div>
+            <h2 className="font-display text-2xl font-bold text-ink">Sign in</h2>
+            <p className="mt-1 text-sm text-ink-secondary">Select your portal to continue.</p>
+          </div>
+
+          {/* Role Toggle */}
+          <div className="grid grid-cols-2 gap-1 rounded-control bg-surface-muted p-1 border border-line">
+            {(
+              [
+                { id: 'hr', label: 'HR Admin' },
+                { id: 'employee', label: 'Employee' },
+              ] as const
+            ).map((r) => {
+              const active = selectedRole === r.id;
+              return (
+                <button
+                  key={r.id}
+                  type="button"
+                  onClick={() => handleRoleSwitch(r.id)}
+                  className={cn(
+                    'relative rounded-[4px] py-2 text-xs font-semibold transition-colors',
+                    active ? 'text-ink' : 'text-ink-muted hover:text-ink'
+                  )}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="login-role-active"
+                      transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+                      className="absolute inset-0 rounded-[4px] bg-surface border border-line"
+                    />
+                  )}
+                  <span className="relative z-10">{r.label}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <Input
+              label="Work email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@peoplehub.io"
+              leftIcon={<Mail className="h-4 w-4" />}
+              autoComplete="email"
+            />
+
+            <Input
+              label="Password"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Enter password"
+              leftIcon={<Lock className="h-4 w-4" />}
+              error={error}
+              autoComplete="current-password"
+            />
+
+            <Button type="submit" variant="primary" size="lg" className="w-full">
+              Continue to {selectedRole === 'hr' ? 'HR Admin' : 'Employee'}
+              <ArrowRight className="h-4 w-4" />
+            </Button>
+          </form>
+
+          {/* One-click Demo Accounts */}
+          <div className="pt-5 border-t border-line space-y-2.5">
+            <p className="text-xs font-medium text-ink-muted">Demo accounts</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {hrUser && (
+                <button
+                  type="button"
+                  onClick={() => login('hr', hrUser.id)}
+                  className="flex items-center gap-2.5 rounded-control border border-line bg-canvas/60 px-3 py-2.5 text-left hover:border-evergreen hover:bg-evergreen-soft/50 transition-colors"
+                >
+                  <Avatar firstName={hrUser.firstName} lastName={hrUser.lastName} color={hrUser.avatarColor} size="sm" />
+                  <div className="min-w-0">
+                    <div className="truncate text-xs font-semibold text-ink">{hrUser.firstName} {hrUser.lastName}</div>
+                    <div className="truncate text-[11px] text-ink-muted">HR Admin</div>
+                  </div>
+                </button>
+              )}
+              {empUser && (
+                <button
+                  type="button"
+                  onClick={() => login('employee', empUser.id)}
+                  className="flex items-center gap-2.5 rounded-control border border-line bg-canvas/60 px-3 py-2.5 text-left hover:border-evergreen hover:bg-evergreen-soft/50 transition-colors"
+                >
+                  <Avatar firstName={empUser.firstName} lastName={empUser.lastName} color={empUser.avatarColor} size="sm" />
+                  <div className="min-w-0">
+                    <div className="truncate text-xs font-semibold text-ink">{empUser.firstName} {empUser.lastName}</div>
+                    <div className="truncate text-[11px] text-ink-muted">Employee</div>
+                  </div>
+                </button>
+              )}
             </div>
           </div>
-        </motion.div>
-      </div>
+        </div>
 
-      {/* Footer */}
-      <div className="relative z-10 text-center text-[11px] text-ink-muted">
-        PeopleHub Demo Workspace · All data is stored locally in your browser.
-      </div>
+        <p className="text-xs text-ink-muted text-center lg:text-left">
+          All sample records stay locally in your browser.
+        </p>
+      </section>
     </div>
   );
 };

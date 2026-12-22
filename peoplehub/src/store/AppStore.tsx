@@ -204,7 +204,7 @@ interface AppStoreContextValue extends AppStoreState {
   createDirectMessage: (targetEmployeeId: string) => string;
 }
 
-const STORAGE_KEY = 'peoplehub_store_v1';
+const STORAGE_KEY = 'peoplehub_store_v2';
 
 function createInitialState(): Omit<AppStoreState, 'toasts' | 'commandOpen' | 'typingChannelId' | 'typingUserName' | 'celebrationTrigger' | 'celebrationMessage'> {
   return {
@@ -299,10 +299,11 @@ export const AppStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const pushToast = useCallback((toast: Omit<ToastItem, 'id'>) => {
     const id = uid('toast');
-    setToasts((prev) => [...prev.slice(-3), { ...toast, id }]);
+    const duration = toast.onAction ? 5500 : 3400;
+    setToasts((prev) => [...prev.slice(-0), { ...toast, id }]);
     window.setTimeout(() => {
       setToasts((prev) => prev.filter((t) => t.id !== id));
-    }, 3600);
+    }, duration);
   }, []);
 
   const triggerCelebration = useCallback((message: string) => {
@@ -357,12 +358,7 @@ export const AppStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       currentUserId: employeeId ?? (role === 'hr' ? DEMO_HR_ID : DEMO_EMPLOYEE_ID),
       activeRoute: role === 'hr' ? 'overview' : 'home',
     }));
-    pushToast({
-      title: role === 'hr' ? 'Welcome back, Maya' : 'Welcome back, Aarav',
-      description: role === 'hr' ? 'Signed in to PeopleHub HR Admin portal.' : 'Signed in to PeopleHub Employee portal.',
-      variant: 'success',
-    });
-  }, [pushToast]);
+  }, []);
 
   const logout = useCallback(() => {
     setState((prev: typeof state) => ({ ...prev, isAuthenticated: false }));
@@ -560,6 +556,10 @@ export const AppStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   }, [addActivity, addNotif, pushToast]);
 
   const reviewLeaveRequest = useCallback((id: string, status: Exclude<RequestStatus, 'pending'>, comment: string) => {
+    const prevReq = state.leaveRequests.find((l: LeaveRequest) => l.id === id);
+    const prevEmp = prevReq ? state.employees.find((e: Employee) => e.id === prevReq.employeeId) : undefined;
+    const prevUsed = prevReq && prevEmp ? prevEmp.leaveBalance[prevReq.type as keyof typeof prevEmp.leaveBalance].used : 0;
+
     setState((prev: typeof state) => {
       const req = prev.leaveRequests.find((l: LeaveRequest) => l.id === id);
       if (!req) return prev;
@@ -602,11 +602,33 @@ export const AppStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       };
     });
     pushToast({
-      title: status === 'approved' ? 'Leave approved' : 'Leave declined',
-      description: 'Employee balance and notification updated.',
+      title: prevEmp ? `${prevEmp.firstName}’s leave ${status}` : `Leave ${status}`,
       variant: status === 'approved' ? 'success' : 'warning',
+      actionLabel: prevReq ? 'Undo' : undefined,
+      onAction: prevReq
+        ? () => {
+            setState((prev: typeof state) => ({
+              ...prev,
+              leaveRequests: prev.leaveRequests.map((l: LeaveRequest) => (l.id === id ? prevReq : l)),
+              employees: prev.employees.map((e: Employee) =>
+                e.id === prevReq.employeeId
+                  ? {
+                      ...e,
+                      leaveBalance: {
+                        ...e.leaveBalance,
+                        [prevReq.type]: {
+                          ...e.leaveBalance[prevReq.type as keyof typeof e.leaveBalance],
+                          used: prevUsed,
+                        },
+                      },
+                    }
+                  : e
+              ),
+            }));
+          }
+        : undefined,
     });
-  }, [addActivity, addNotif, pushToast]);
+  }, [state.leaveRequests, state.employees, addActivity, addNotif, pushToast]);
 
   // Recruitment
   const addJobPosting = useCallback((job: Omit<JobPosting, 'id' | 'postedAt'>) => {
@@ -747,6 +769,7 @@ export const AppStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   }, [addActivity, addNotif, pushToast]);
 
   const reviewExpense = useCallback((id: string, status: Exclude<RequestStatus, 'pending'>, comment: string) => {
+    const prevExp = state.expenses.find((x: ExpenseClaim) => x.id === id);
     setState((prev: typeof state) => {
       const exp = prev.expenses.find((x: ExpenseClaim) => x.id === id);
       if (!exp) return prev;
@@ -762,8 +785,20 @@ export const AppStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         }),
       };
     });
-    pushToast({ title: `Expense ${status}`, variant: status === 'approved' ? 'success' : 'warning' });
-  }, [addNotif, pushToast]);
+    pushToast({
+      title: prevExp ? `Expense "${prevExp.title}" ${status}` : `Expense ${status}`,
+      variant: status === 'approved' ? 'success' : 'warning',
+      actionLabel: prevExp ? 'Undo' : undefined,
+      onAction: prevExp
+        ? () => {
+            setState((prev: typeof state) => ({
+              ...prev,
+              expenses: prev.expenses.map((x: ExpenseClaim) => (x.id === id ? prevExp : x)),
+            }));
+          }
+        : undefined,
+    });
+  }, [state.expenses, addNotif, pushToast]);
 
   // Performance
   const addGoal = useCallback((data: Omit<Goal, 'id'>) => {
@@ -900,12 +935,25 @@ export const AppStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   }, [pushToast]);
 
   const updateTicketStatus = useCallback((ticketId: string, status: Ticket['status']) => {
+    const prevTicket = state.tickets.find((t: Ticket) => t.id === ticketId);
     setState((prev: typeof state) => ({
       ...prev,
       tickets: prev.tickets.map((t: Ticket) => (t.id === ticketId ? { ...t, status, updatedAt: new Date().toISOString() } : t)),
     }));
-    pushToast({ title: `Ticket marked ${status.replace('_', ' ')}`, variant: 'info' });
-  }, [pushToast]);
+    pushToast({
+      title: `Ticket marked ${status.replace('_', ' ')}`,
+      variant: 'info',
+      actionLabel: prevTicket ? 'Undo' : undefined,
+      onAction: prevTicket
+        ? () => {
+            setState((prev: typeof state) => ({
+              ...prev,
+              tickets: prev.tickets.map((t: Ticket) => (t.id === ticketId ? prevTicket : t)),
+            }));
+          }
+        : undefined,
+    });
+  }, [state.tickets, pushToast]);
 
   // Announcements
   const addAnnouncement = useCallback((data: Omit<Announcement, 'id' | 'authorId' | 'createdAt' | 'acknowledgedBy'>) => {
@@ -1137,9 +1185,13 @@ export const AppStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   }, [pushToast]);
 
   const createDirectMessage = useCallback((targetEmployeeId: string) => {
+    if (targetEmployeeId === state.currentUserId) return state.channels[0]?.id ?? 'ch-general';
     const existing = state.channels.find(
       (c: ChatChannel) =>
-        c.type === 'dm' && c.memberIds.includes(targetEmployeeId) && c.memberIds.includes(state.currentUserId)
+        c.type === 'dm' &&
+        c.memberIds.length === 2 &&
+        c.memberIds.includes(targetEmployeeId) &&
+        c.memberIds.includes(state.currentUserId)
     );
     if (existing) return existing.id;
     const emp = state.employees.find((e: Employee) => e.id === targetEmployeeId);

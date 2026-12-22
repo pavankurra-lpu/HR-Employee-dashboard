@@ -55,7 +55,7 @@ export const RecruitmentPage: React.FC = () => {
     if (!candForm.name.trim() || !candForm.email.includes('@')) return;
     addCandidate({
       ...candForm,
-      avatarColor: '#4f46e5',
+      avatarColor: '#123C35',
       stage: 'applied',
       rating: 4.3,
     });
@@ -73,7 +73,7 @@ export const RecruitmentPage: React.FC = () => {
             <Button variant="secondary" onClick={() => setCandModal(true)}>
               <Plus className="h-4 w-4" /> Add Candidate
             </Button>
-            <Button variant="gradient" onClick={() => setJobModal(true)}>
+            <Button variant="primary" onClick={() => setJobModal(true)}>
               <Briefcase className="h-4 w-4" /> Post Role
             </Button>
           </>
@@ -105,8 +105,8 @@ export const RecruitmentPage: React.FC = () => {
                     }
                   }}
                   className={cn(
-                    'flex flex-col rounded-2xl border border-line bg-surface-muted/45 p-3 min-h-[420px] transition-colors',
-                    draggingId && 'border-dashed border-brand-400/70'
+                    'flex flex-col rounded-panel border border-line bg-canvas/60 p-3 min-h-[420px] transition-colors',
+                    draggingId && 'border-dashed border-evergreen/60'
                   )}
                 >
                   <div className="mb-3 flex items-center justify-between px-1">
@@ -123,7 +123,7 @@ export const RecruitmentPage: React.FC = () => {
                           onDragStart={() => setDraggingId(cand.id)}
                           onDragEnd={() => setDraggingId(null)}
                           onClick={() => setActiveCand(cand)}
-                          className="cursor-grab active:cursor-grabbing rounded-2xl border border-line bg-surface p-3.5 shadow-soft hover:border-brand-500/35 hover:-translate-y-0.5 transition-all"
+                          className="cursor-grab active:cursor-grabbing rounded-panel border border-line bg-surface p-3.5  hover:border-evergreen  transition-all"
                         >
                           <div className="flex items-start justify-between gap-2">
                             <div className="flex items-center gap-2.5 min-w-0">
@@ -136,19 +136,19 @@ export const RecruitmentPage: React.FC = () => {
                             <GripVertical className="h-3.5 w-3.5 text-ink-muted shrink-0" />
                           </div>
                           <div className="mt-3 flex items-center justify-between text-[11px]">
-                            <span className="inline-flex items-center gap-1 font-semibold text-amber-600 dark:text-amber-400">
+                            <span className="inline-flex items-center gap-1 font-semibold text-marigold-ink">
                               <Star className="h-3 w-3 fill-current" /> {cand.rating.toFixed(1)}
                             </span>
                             <span className="text-ink-muted">{cand.experienceYears}y exp · {cand.source}</span>
                           </div>
                           {cand.interviewDate && (
-                            <div className="mt-2 flex items-center gap-1 rounded-lg bg-brand-50 dark:bg-brand-500/15 px-2 py-1 text-[10px] font-semibold text-brand-700 dark:text-brand-300">
+                            <div className="mt-2 flex items-center gap-1 rounded-control bg-evergreen-soft px-2 py-1 text-[10px] font-semibold text-evergreen dark:text-[#9FD3C5]">
                               <Calendar className="h-3 w-3" /> {formatDate(cand.interviewDate, { month: 'short', day: 'numeric' })}
                             </div>
                           )}
                           {cand.offerAmount && (
                             <div className="mt-2 flex items-center justify-between text-[10px] font-semibold">
-                              <span className="text-emerald-600 dark:text-emerald-400">{formatCurrency(cand.offerAmount)}</span>
+                              <span className="text-moss">{formatCurrency(cand.offerAmount)}</span>
                               <Badge tone={cand.offerStatus === 'accepted' ? 'success' : 'warning'}>{cand.offerStatus ?? 'draft'}</Badge>
                             </div>
                           )}
@@ -185,7 +185,7 @@ export const RecruitmentPage: React.FC = () => {
                   <select
                     value={job.status}
                     onChange={(e) => updateJobStatus(job.id, e.target.value as 'open' | 'paused' | 'closed')}
-                    className="rounded-lg border border-line bg-surface-muted px-2 py-1 text-xs font-medium text-ink"
+                    className="rounded-control border border-line bg-surface-muted px-2 py-1 text-xs font-medium text-ink"
                   >
                     <option value="open">Open</option>
                     <option value="paused">Paused</option>
@@ -255,7 +255,7 @@ export const RecruitmentPage: React.FC = () => {
                 setActiveCand({ ...activeCand, offerAmount: amount });
               }}
             />
-            <div className="rounded-xl bg-surface-muted/60 p-3 text-xs text-ink-secondary">
+            <div className="rounded-control bg-surface-muted/60 p-3 text-xs text-ink-secondary">
               <span className="font-bold text-ink">Recruiter Notes:</span> {activeCand.notes}
             </div>
           </div>
@@ -278,7 +278,7 @@ export const RecruitmentPage: React.FC = () => {
           <Textarea label="Description" rows={3} value={jobForm.description} onChange={(e) => setJobForm({ ...jobForm, description: e.target.value })} />
           <div className="flex justify-end gap-2">
             <Button type="button" variant="secondary" onClick={() => setJobModal(false)}>Cancel</Button>
-            <Button type="submit" variant="gradient">Publish Role</Button>
+            <Button type="submit" variant="primary">Publish Role</Button>
           </div>
         </form>
       </Modal>
@@ -299,7 +299,7 @@ export const RecruitmentPage: React.FC = () => {
           <Textarea label="Notes" rows={2} value={candForm.notes} onChange={(e) => setCandForm({ ...candForm, notes: e.target.value })} />
           <div className="flex justify-end gap-2">
             <Button type="button" variant="secondary" onClick={() => setCandModal(false)}>Cancel</Button>
-            <Button type="submit" variant="gradient">Add to Pipeline</Button>
+            <Button type="submit" variant="primary">Add to Pipeline</Button>
           </div>
         </form>
       </Modal>
