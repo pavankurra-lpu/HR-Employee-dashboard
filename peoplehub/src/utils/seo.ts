@@ -92,11 +92,25 @@ export const PAGE_META: Record<string, PageMeta> = {
     title: 'Company policies | PeopleHub',
     description: 'Read current remote work, leave, expense, and information security policies.',
   },
+  privacy: {
+    title: 'Privacy policy | PeopleHub',
+    description: 'Learn how PeopleHub handles local workspace data and employee privacy.',
+  },
+  terms: {
+    title: 'Terms of use | PeopleHub',
+    description: 'Review acceptable use and account access guidelines for PeopleHub.',
+  },
+  support: {
+    title: 'Support | PeopleHub',
+    description: 'Contact the PeopleHub People Operations desk for sign-in, payroll, or account help.',
+  },
   'not-found': {
     title: 'Page not found | PeopleHub',
     description: 'The page you requested could not be found on PeopleHub.',
   },
 };
+
+export const PUBLIC_ROUTES = ['login', 'privacy', 'terms', 'support'];
 
 export const VALID_HR_ROUTES = [
   'overview',

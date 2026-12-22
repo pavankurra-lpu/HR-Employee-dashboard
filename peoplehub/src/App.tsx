@@ -7,7 +7,8 @@ import { CelebrationBurst } from './components/ui/Primitives';
 import { ErrorBoundary } from './components/ui/ErrorBoundary';
 import { LoginPage } from './pages/LoginPage';
 import { NotFoundPage } from './pages/NotFoundPage';
-import { VALID_EMPLOYEE_ROUTES, VALID_HR_ROUTES, applyPageMeta } from './utils/seo';
+import { PrivacyPage, SupportPage, TermsPage } from './pages/LegalPages';
+import { PUBLIC_ROUTES, VALID_EMPLOYEE_ROUTES, VALID_HR_ROUTES, applyPageMeta } from './utils/seo';
 
 // HR Pages
 import { OverviewPage } from './pages/hr/OverviewPage';
@@ -47,18 +48,27 @@ const RouterView: React.FC = () => {
     clearCelebration,
   } = useAppStore();
 
+  const [publicRoute, setPublicRoute] = useState<string | null>(null);
   const [isNotFound, setIsNotFound] = useState(false);
 
-  // Listen for real URL hash changes (direct visits, browser back/forward, 404 testing)
   useEffect(() => {
     const syncFromHash = () => {
       const raw = window.location.hash.replace(/^#\/?/, '').trim();
+      if (raw === 'privacy' || raw === 'terms' || raw === 'support') {
+        setPublicRoute(raw);
+        setIsNotFound(false);
+        applyPageMeta(raw);
+        return;
+      }
+      setPublicRoute(null);
+
       if (!raw || raw === 'login') {
         setIsNotFound(false);
+        if (!isAuthenticated) applyPageMeta('login');
         return;
       }
       if (!isAuthenticated) {
-        setIsNotFound(raw !== 'login');
+        setIsNotFound(!PUBLIC_ROUTES.includes(raw));
         return;
       }
       const valid = role === 'hr' ? VALID_HR_ROUTES : VALID_EMPLOYEE_ROUTES;
@@ -72,12 +82,14 @@ const RouterView: React.FC = () => {
     syncFromHash();
     window.addEventListener('hashchange', syncFromHash);
     return () => window.removeEventListener('hashchange', syncFromHash);
-    // Run on mount and hashchange only; login/logout/switchRole update hash synchronously
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAuthenticated, role]);
 
-  // Clear 404 automatically whenever route changes validly via in-app navigation
   useEffect(() => {
+    if (publicRoute) {
+      applyPageMeta(publicRoute);
+      return;
+    }
     const raw = window.location.hash.replace(/^#\/?/, '').trim();
     const valid = role === 'hr' ? VALID_HR_ROUTES : VALID_EMPLOYEE_ROUTES;
     if (!isAuthenticated) {
@@ -97,7 +109,11 @@ const RouterView: React.FC = () => {
       setIsNotFound(true);
       applyPageMeta('not-found');
     }
-  }, [isAuthenticated, role, activeRoute]);
+  }, [isAuthenticated, role, activeRoute, publicRoute]);
+
+  if (publicRoute === 'privacy') return <><PrivacyPage /><ToastViewport /></>;
+  if (publicRoute === 'terms') return <><TermsPage /><ToastViewport /></>;
+  if (publicRoute === 'support') return <><SupportPage /><ToastViewport /></>;
 
   if (!isAuthenticated) {
     if (isNotFound) {

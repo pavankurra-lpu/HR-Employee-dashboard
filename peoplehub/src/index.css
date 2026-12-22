@@ -3,55 +3,55 @@
 @tailwind utilities;
 
 :root {
-  --bg-canvas: #F8F9FA;
+  --bg-canvas: #FAF9F7;
   --bg-surface: #FFFFFF;
-  --bg-surface-muted: #F1F3F5;
+  --bg-surface-muted: #F0EEEA;
   --bg-sidebar: #FFFFFF;
-  --text-primary: #111827;
-  --text-secondary: #4B5563;
-  --text-muted: #6B7280;
-  --border-subtle: #E5E7EB;
-  --border-strong: #D1D5DB;
-  --accent: #2563EB;
-  --accent-hover: #1D4ED8;
-  --accent-soft: #EFF6FF;
-  --accent-text: #1D4ED8;
-  --success-text: #15803D;
-  --success-soft: #F0FDF4;
-  --warning-text: #B45309;
-  --warning-soft: #FFFBEB;
-  --danger-text: #B91C1C;
-  --danger-soft: #FEF2F2;
+  --text-primary: #0F1B2D;
+  --text-secondary: #435066;
+  --text-muted: #667387;
+  --border-subtle: #E4E1DA;
+  --border-strong: #CBC6BC;
+  --accent: #2457D6;
+  --accent-hover: #1C46B3;
+  --accent-soft: #EEF2FC;
+  --accent-text: #1C46B3;
+  --success-text: #146C3B;
+  --success-soft: #EDF8F1;
+  --warning-text: #8F5604;
+  --warning-soft: #FDF6E8;
+  --danger-text: #B4232F;
+  --danger-soft: #FCEEEF;
   color-scheme: light;
 }
 
 .dark {
-  --bg-canvas: #111315;
-  --bg-surface: #1A1D21;
-  --bg-surface-muted: #23272D;
-  --bg-sidebar: #16191D;
-  --text-primary: #F3F4F6;
-  --text-secondary: #D1D5DB;
-  --text-muted: #9CA3AF;
-  --border-subtle: #2B3038;
-  --border-strong: #3B424D;
-  --accent: #3B82F6;
-  --accent-hover: #2563EB;
-  --accent-soft: #1E293B;
-  --accent-text: #60A5FA;
-  --success-text: #4ADE80;
-  --success-soft: #14261C;
-  --warning-text: #FBBF24;
-  --warning-soft: #292212;
-  --danger-text: #F87171;
-  --danger-soft: #2B1717;
+  --bg-canvas: #0F1B2D;
+  --bg-surface: #16243A;
+  --bg-surface-muted: #1E304B;
+  --bg-sidebar: #0B1523;
+  --text-primary: #FAF9F7;
+  --text-secondary: #CBD5E3;
+  --text-muted: #8FA0B8;
+  --border-subtle: #253854;
+  --border-strong: #364E72;
+  --accent: #3B6EE8;
+  --accent-hover: #2457D6;
+  --accent-soft: #1B3159;
+  --accent-text: #8AB0FF;
+  --success-text: #56D18B;
+  --success-soft: #132C25;
+  --warning-text: #F2BE5C;
+  --warning-soft: #2C2515;
+  --danger-text: #F4838C;
+  --danger-soft: #311A20;
   color-scheme: dark;
 }
 
 @layer base {
   html,
   body {
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-family: 'Manrope', system-ui, -apple-system, sans-serif;
     letter-spacing: 0;
     background-color: var(--bg-canvas);
     color: var(--text-primary);
@@ -60,23 +60,21 @@
   }
 
   h1, h2, h3, h4, h5, h6, .font-display {
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-family: 'Manrope', system-ui, -apple-system, sans-serif;
     letter-spacing: 0 !important;
   }
 
   *:focus-visible {
-    outline: 2px solid #2563EB;
+    outline: 2px solid #2457D6;
     outline-offset: 2px;
   }
 }
 
-/* Override Tailwind tracking utilities so headings never use negative letter-spacing */
 .tracking-tight,
 .tracking-tighter {
   letter-spacing: 0 !important;
 }
 
-/* Clean flat panel utility — NO heavy shadows, NO gradients, NO grain */
 .panel-surface,
 .card-surface {
   background-color: var(--bg-surface);
@@ -91,10 +89,6 @@
   transition: border-color 150ms ease;
 }
 
-.control-input:hover {
-  border-color: var(--border-strong);
-}
-
 .control-input:focus {
   border-color: var(--accent);
   outline: none;
@@ -104,7 +98,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Slim neutral scrollbars */
 ::-webkit-scrollbar {
   width: 7px;
   height: 7px;
@@ -115,7 +108,7 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(107, 114, 128, 0.30);
+  background: rgba(102, 115, 135, 0.28);
   border-radius: 8px;
 }
 
