@@ -67,7 +67,7 @@ export const RecruitmentPage: React.FC = () => {
     <div className="space-y-6">
       <SectionHeader
         title="Recruitment"
-        subtitle="Drag candidates across pipeline stages, schedule interviews, and manage open roles."
+        subtitle="Drag candidates across pipeline stages, schedule interviews, and manage open roles"
         action={
           <>
             <Button variant="secondary" onClick={() => setCandModal(true)}>
@@ -105,7 +105,7 @@ export const RecruitmentPage: React.FC = () => {
                     }
                   }}
                   className={cn(
-                    'flex flex-col rounded-panel border border-line bg-canvas/60 p-3 min-h-[420px] transition-colors',
+                    'flex flex-col rounded-panel border border-line bg-canvas p-3 min-h-[420px] transition-colors',
                     draggingId && 'border-dashed border-evergreen/60'
                   )}
                 >
@@ -123,7 +123,7 @@ export const RecruitmentPage: React.FC = () => {
                           onDragStart={() => setDraggingId(cand.id)}
                           onDragEnd={() => setDraggingId(null)}
                           onClick={() => setActiveCand(cand)}
-                          className="cursor-grab active:cursor-grabbing rounded-panel border border-line bg-surface p-3.5  hover:border-evergreen  transition-all"
+                          className="cursor-grab active:cursor-grabbing rounded-panel border border-line bg-surface p-3.5  hover:border-accent  transition-all"
                         >
                           <div className="flex items-start justify-between gap-2">
                             <div className="flex items-center gap-2.5 min-w-0">
@@ -136,19 +136,19 @@ export const RecruitmentPage: React.FC = () => {
                             <GripVertical className="h-3.5 w-3.5 text-ink-muted shrink-0" />
                           </div>
                           <div className="mt-3 flex items-center justify-between text-[11px]">
-                            <span className="inline-flex items-center gap-1 font-semibold text-marigold-ink">
+                            <span className="inline-flex items-center gap-1 font-semibold text-warning-text">
                               <Star className="h-3 w-3 fill-current" /> {cand.rating.toFixed(1)}
                             </span>
                             <span className="text-ink-muted">{cand.experienceYears}y exp · {cand.source}</span>
                           </div>
                           {cand.interviewDate && (
-                            <div className="mt-2 flex items-center gap-1 rounded-control bg-evergreen-soft px-2 py-1 text-[10px] font-semibold text-evergreen dark:text-[#9FD3C5]">
+                            <div className="mt-2 flex items-center gap-1 rounded-control bg-accent-soft px-2 py-1 text-[10px] font-semibold text-accent-text">
                               <Calendar className="h-3 w-3" /> {formatDate(cand.interviewDate, { month: 'short', day: 'numeric' })}
                             </div>
                           )}
                           {cand.offerAmount && (
                             <div className="mt-2 flex items-center justify-between text-[10px] font-semibold">
-                              <span className="text-moss">{formatCurrency(cand.offerAmount)}</span>
+                              <span className="text-success-text">{formatCurrency(cand.offerAmount)}</span>
                               <Badge tone={cand.offerStatus === 'accepted' ? 'success' : 'warning'}>{cand.offerStatus ?? 'draft'}</Badge>
                             </div>
                           )}
@@ -208,6 +208,11 @@ export const RecruitmentPage: React.FC = () => {
       >
         {activeCand && (
           <div className="space-y-4">
+            <div className="text-xs">
+              <a href={`mailto:${activeCand.email}`} className="text-accent-text hover:underline">
+                {activeCand.email}
+              </a>
+            </div>
             <div className="grid grid-cols-2 gap-3">
               <Select
                 label="Pipeline Stage"
@@ -255,7 +260,7 @@ export const RecruitmentPage: React.FC = () => {
                 setActiveCand({ ...activeCand, offerAmount: amount });
               }}
             />
-            <div className="rounded-control bg-surface-muted/60 p-3 text-xs text-ink-secondary">
+            <div className="rounded-control bg-surface-muted p-3 text-xs text-ink-secondary">
               <span className="font-bold text-ink">Recruiter Notes:</span> {activeCand.notes}
             </div>
           </div>

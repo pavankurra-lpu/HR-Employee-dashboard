@@ -33,7 +33,7 @@ export const TrainingPage: React.FC = () => {
     <div className="space-y-6">
       <SectionHeader
         title="Training & Learning"
-        subtitle="Publish courses, assign mandatory compliance tracks, and monitor completion rates."
+        subtitle="Publish courses, assign mandatory compliance tracks, and monitor completion rates"
         action={
           <Button variant="primary" onClick={() => setCourseModal(true)}>
             <Plus className="h-4 w-4" /> New Course
@@ -80,7 +80,7 @@ export const TrainingPage: React.FC = () => {
 
       <Card className="p-5">
         <div className="flex items-center gap-2 mb-4">
-          <GraduationCap className="h-4 w-4 text-evergreen dark:text-marigold" />
+          <GraduationCap className="h-4 w-4 text-accent-text" />
           <h3 className="font-display text-sm font-bold text-ink">Active Enrollments</h3>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">

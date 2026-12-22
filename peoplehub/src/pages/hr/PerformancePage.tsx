@@ -28,7 +28,7 @@ export const PerformancePage: React.FC = () => {
     <div className="space-y-6">
       <SectionHeader
         title="Performance"
-        subtitle="Manage review cycles, company OKRs, ratings, and continuous peer feedback."
+        subtitle="Manage review cycles, company OKRs, ratings, and continuous peer feedback"
         action={
           <Button variant="primary" onClick={() => setRevModal(true)}>
             <Star className="h-4 w-4" /> Log Review
@@ -74,7 +74,7 @@ export const PerformancePage: React.FC = () => {
                     <h4 className="mt-2 font-display text-sm font-bold text-ink">{g.title}</h4>
                     <p className="mt-1 text-xs text-ink-secondary">{g.description}</p>
                   </div>
-                  <span className="font-display text-lg font-bold text-evergreen dark:text-marigold tabular-nums">{g.progress}%</span>
+                  <span className="font-display text-lg font-bold text-accent-text tabular-nums">{g.progress}%</span>
                 </div>
                 <ProgressBar value={g.progress} />
                 <div className="flex items-center justify-between text-[11px] text-ink-muted">

@@ -1,5 +1,4 @@
 import React, { useMemo, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
 import {
   Area,
   AreaChart,
@@ -11,23 +10,10 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import {
-  ArrowUpRight,
-  Briefcase,
-  Cake,
-  CalendarOff,
-  Check,
-  CheckCircle2,
-  LifeBuoy,
-  Receipt,
-  Sparkles,
-  Users,
-  Wallet,
-  X,
-} from 'lucide-react';
+import { Check, X } from 'lucide-react';
 import { useAppStore } from '../../store/AppStore';
 import { HIRING_TREND_DATA, WEEKLY_ATTENDANCE_DATA } from '../../data/seed';
-import { Avatar, Badge, Button, CountUp, EmptyState, SpotlightPanel } from '../../components/ui/Primitives';
+import { Avatar, Button } from '../../components/ui/Primitives';
 import { TODAY, cn, formatCurrency, formatDate } from '../../utils/helpers';
 
 export const OverviewPage: React.FC = () => {
@@ -53,10 +39,8 @@ export const OverviewPage: React.FC = () => {
 
   const activeEmployees = useMemo(() => employees.filter((e) => e.status !== 'inactive'), [employees]);
   const todayLogs = useMemo(() => attendance.filter((a) => a.date === TODAY), [attendance]);
-  const presentToday = todayLogs.filter((a) => a.status === 'present').length;
-  const lateToday = todayLogs.filter((a) => a.status === 'late').length;
+  const presentToday = todayLogs.filter((a) => a.status === 'present' || a.status === 'late').length;
   const onLeaveCount = activeEmployees.filter((e) => e.status === 'on_leave').length;
-  const attendancePct = Math.round(((presentToday + lateToday) / Math.max(1, activeEmployees.length)) * 100);
   const openPositions = jobs.filter((j) => j.status === 'open').reduce((s, j) => s + j.openings, 0);
   const currentPayroll = payrollRuns[payrollRuns.length - 1];
   const celebrations = employees.filter((e) => e.birthdayToday || e.anniversaryToday);
@@ -71,10 +55,10 @@ export const OverviewPage: React.FC = () => {
       key: string;
       kind: 'leave' | 'expense' | 'ticket';
       employeeId: string;
+      typeText: string;
+      typeTone: string;
       title: string;
       meta: string;
-      tone: 'apricot' | 'orchid' | 'danger';
-      pill: string;
       approveLabel: string;
       onApprove: () => void;
       onDecline?: () => void;
@@ -83,34 +67,34 @@ export const OverviewPage: React.FC = () => {
         key: `lv-${req.id}`,
         kind: 'leave' as const,
         employeeId: req.employeeId,
-        title: `${req.type[0].toUpperCase() + req.type.slice(1)} leave · ${req.days}d`,
-        meta: `${formatDate(req.startDate, { month: 'short', day: 'numeric' })} – ${formatDate(req.endDate, { month: 'short', day: 'numeric' })} · ${req.reason}`,
-        tone: 'apricot' as const,
-        pill: 'Leave',
+        typeText: 'Leave',
+        typeTone: 'text-warning-text',
+        title: `${req.type[0].toUpperCase() + req.type.slice(1)} leave for ${req.days} ${req.days === 1 ? 'day' : 'days'}`,
+        meta: `${formatDate(req.startDate, { month: 'short', day: 'numeric' })} to ${formatDate(req.endDate, { month: 'short', day: 'numeric' })} · ${req.reason}`,
         approveLabel: 'Approve',
-        onApprove: () => reviewLeaveRequest(req.id, 'approved', 'Approved via overview inbox.'),
-        onDecline: () => reviewLeaveRequest(req.id, 'rejected', 'Declined via overview inbox.'),
+        onApprove: () => reviewLeaveRequest(req.id, 'approved', 'Approved from overview'),
+        onDecline: () => reviewLeaveRequest(req.id, 'rejected', 'Declined from overview'),
       })),
       ...pendingExpenses.map((exp) => ({
         key: `ex-${exp.id}`,
         kind: 'expense' as const,
         employeeId: exp.employeeId,
-        title: `${exp.title} · ${formatCurrency(exp.amount)}`,
+        typeText: 'Expense',
+        typeTone: 'text-accent-text',
+        title: `${exp.title} (${formatCurrency(exp.amount)})`,
         meta: `${exp.category} · ${exp.receiptName}`,
-        tone: 'orchid' as const,
-        pill: 'Expense',
         approveLabel: 'Approve',
-        onApprove: () => reviewExpense(exp.id, 'approved', 'Approved for next payroll.'),
-        onDecline: () => reviewExpense(exp.id, 'rejected', 'Please attach itemized receipt.'),
+        onApprove: () => reviewExpense(exp.id, 'approved', 'Approved for next payroll'),
+        onDecline: () => reviewExpense(exp.id, 'rejected', 'Please attach an itemized receipt'),
       })),
       ...openTickets.map((t) => ({
         key: `tk-${t.id}`,
         kind: 'ticket' as const,
         employeeId: t.employeeId,
+        typeText: t.priority === 'urgent' || t.priority === 'high' ? 'Urgent ticket' : 'Ticket',
+        typeTone: t.priority === 'urgent' || t.priority === 'high' ? 'text-danger-text' : 'text-ink-muted',
         title: t.subject,
-        meta: `${t.category} · #${t.id}`,
-        tone: t.priority === 'urgent' || t.priority === 'high' ? ('danger' as const) : ('orchid' as const),
-        pill: t.priority === 'urgent' || t.priority === 'high' ? 'Urgent' : 'Ticket',
+        meta: `${t.category} · Ticket ${t.id}`,
         approveLabel: 'Resolve',
         onApprove: () => updateTicketStatus(t.id, 'resolved'),
       })),
@@ -118,150 +102,51 @@ export const OverviewPage: React.FC = () => {
     return inboxFilter === 'all' ? items : items.filter((i) => i.kind === inboxFilter);
   }, [pendingLeaves, pendingExpenses, openTickets, inboxFilter, reviewLeaveRequest, reviewExpense, updateTicketStatus]);
 
-  // SVG Attendance Ring geometry
-  const ringR = 54;
-  const ringC = 2 * Math.PI * ringR;
-  const presentArc = (presentToday / Math.max(1, activeEmployees.length)) * ringC;
-  const lateArc = (lateToday / Math.max(1, activeEmployees.length)) * ringC;
-  const leaveArc = (onLeaveCount / Math.max(1, activeEmployees.length)) * ringC;
+  const axisColor = theme === 'dark' ? '#9CA3AF' : '#6B7280';
+  const gridColor = theme === 'dark' ? '#2B3038' : '#E5E7EB';
 
-  const axisColor = theme === 'dark' ? '#9B8BAB' : '#7C6E8A';
-  const gridColor = theme === 'dark' ? 'rgba(255,255,255,0.08)' : 'rgba(28,18,36,0.08)';
-
-  const kpis = [
-    { label: 'Total headcount', value: activeEmployees.length, note: `${departments.length} departments`, icon: Users, tone: 'bg-orchid-soft text-orchid-ink', key: 'hr-hc' },
-    { label: 'Open positions', value: openPositions, note: `${jobs.filter((j) => j.status === 'open').length} active roles`, icon: Briefcase, tone: 'bg-apricot-soft text-apricot-ink', key: 'hr-op' },
-    { label: 'Pending inbox', value: totalInbox, note: `${pendingLeaves.length} leave · ${pendingExpenses.length} exp`, icon: CalendarOff, tone: 'bg-urgent-soft text-urgent-ink', key: 'hr-in' },
-    { label: 'Monthly payroll', value: currentPayroll?.totalGross ?? 0, prefix: '$', note: currentPayroll?.status === 'processed' ? 'Processed' : 'Ready for review', icon: Wallet, tone: 'bg-mint-soft text-mint-ink', key: 'hr-pay' },
+  const stats = [
+    { label: 'Headcount', value: String(activeEmployees.length), note: `${departments.length} departments` },
+    { label: 'Present today', value: String(presentToday), note: `${Math.round((presentToday / Math.max(1, activeEmployees.length)) * 100)}% of active team` },
+    { label: 'On leave', value: String(onLeaveCount), note: `${pendingLeaves.length} pending requests` },
+    { label: 'Open roles', value: String(openPositions), note: `${jobs.filter((j) => j.status === 'open').length} active postings` },
+    { label: 'Monthly payroll', value: formatCurrency(currentPayroll?.totalGross ?? 0), note: currentPayroll?.status === 'processed' ? 'Processed' : 'Ready for review' },
   ];
 
-  const kindIcon = (kind: 'leave' | 'expense' | 'ticket') => {
-    if (kind === 'leave') return <CalendarOff className="h-3 w-3" />;
-    if (kind === 'expense') return <Receipt className="h-3 w-3" />;
-    return <LifeBuoy className="h-3 w-3" />;
-  };
-
   return (
-    <div className="space-y-5">
-      {/* 1. Aurora Hero with Today's Attendance Ring */}
-      <SpotlightPanel dark className="rounded-[24px] bg-plum text-[#F7F3FA] film-grain border border-white/10 shadow-glass p-5 sm:p-7">
-        {/* Ambient aurora glow */}
-        <div aria-hidden="true" className="pointer-events-none absolute -top-24 -right-12 h-72 w-72 rounded-full bg-orchid/35 blur-[90px] aurora-blob-a" />
-        <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 left-12 h-64 w-64 rounded-full bg-apricot/25 blur-[90px] aurora-blob-b" />
-
-        <div className="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-          <div className="space-y-3 max-w-xl">
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.07] px-3 py-1 text-xs font-medium text-[#E8DFEF]">
-              <span className="h-1.5 w-1.5 rounded-full bg-mint" />
-              {formatDate(TODAY, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}
-            </span>
-            <h1 className="font-display text-3xl sm:text-[36px] font-bold tracking-tight leading-[1.08] text-white">
-              Good evening, Maya
-            </h1>
-            <p className="text-sm text-[#CFC3DA] leading-relaxed">
-              {totalInbox} items are waiting for review across leave, expenses, and helpdesk. December payroll is ready to verify.
-            </p>
-            <div className="flex flex-wrap gap-2.5 pt-1">
-              <Button variant="primary" onClick={() => setActiveRoute('payroll')}>
-                Review payroll
-                <ArrowUpRight className="h-4 w-4" />
-              </Button>
-              <button
-                onClick={() => setActiveRoute('employees')}
-                className="inline-flex items-center gap-2 rounded-control border border-white/18 bg-white/[0.07] px-4 py-2 text-sm font-semibold text-white hover:bg-white/[0.13] transition-colors"
-              >
-                Directory
-              </button>
-            </div>
-          </div>
-
-          {/* Animated Attendance Ring Card */}
-          <div className="flex items-center gap-5 rounded-[20px] border border-white/12 bg-white/[0.06] backdrop-blur-md p-4 sm:p-5 shrink-0 self-start lg:self-auto">
-            <div className="relative h-32 w-32 shrink-0">
-              <svg viewBox="0 0 128 128" className="h-full w-full -rotate-90">
-                <circle cx="64" cy="64" r={ringR} stroke="rgba(255,255,255,0.10)" strokeWidth="11" fill="none" />
-                <motion.circle
-                  cx="64" cy="64" r={ringR} stroke="#35B58A" strokeWidth="11" strokeLinecap="round" fill="none"
-                  strokeDasharray={`${presentArc} ${ringC}`}
-                  initial={{ strokeDashoffset: ringC }}
-                  animate={{ strokeDashoffset: 0 }}
-                  transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-                />
-                <motion.circle
-                  cx="64" cy="64" r={ringR} stroke="#FF9A62" strokeWidth="11" strokeLinecap="round" fill="none"
-                  strokeDasharray={`${lateArc} ${ringC}`}
-                  strokeDashoffset={-presentArc}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: 0.35, duration: 0.4 }}
-                />
-                <motion.circle
-                  cx="64" cy="64" r={ringR} stroke="#B65FCF" strokeWidth="11" strokeLinecap="round" fill="none"
-                  strokeDasharray={`${leaveArc} ${ringC}`}
-                  strokeDashoffset={-(presentArc + lateArc)}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: 0.5, duration: 0.4 }}
-                />
-              </svg>
-              <div className="absolute inset-0 flex flex-col items-center justify-center">
-                <span className="font-display text-2xl font-bold text-white tabular-nums">
-                  <CountUp value={attendancePct} suffix="%" onceKey="ov-att-ring" />
-                </span>
-                <span className="text-[10px] text-[#BFB2CC]">present</span>
-              </div>
-            </div>
-
-            <div className="space-y-2 text-xs min-w-[110px]">
-              <p className="font-display text-xs font-semibold text-white">Today’s pulse</p>
-              <div className="flex items-center justify-between gap-3">
-                <span className="flex items-center gap-1.5 text-[#D5C9DF]"><span className="h-2 w-2 rounded-full bg-mint" /> On time</span>
-                <span className="font-bold text-white tabular-nums">{presentToday}</span>
-              </div>
-              <div className="flex items-center justify-between gap-3">
-                <span className="flex items-center gap-1.5 text-[#D5C9DF]"><span className="h-2 w-2 rounded-full bg-apricot" /> Late</span>
-                <span className="font-bold text-white tabular-nums">{lateToday}</span>
-              </div>
-              <div className="flex items-center justify-between gap-3">
-                <span className="flex items-center gap-1.5 text-[#D5C9DF]"><span className="h-2 w-2 rounded-full bg-orchid" /> Leave</span>
-                <span className="font-bold text-white tabular-nums">{onLeaveCount}</span>
-              </div>
-            </div>
-          </div>
+    <div className="space-y-10">
+      {/* Plain title — no gradient hero, no eyebrow pill */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-bold text-ink">Good evening, Maya</h1>
+          <p className="mt-1 text-sm text-ink-secondary">
+            {formatDate(TODAY, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}
+          </p>
         </div>
-      </SpotlightPanel>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="secondary" onClick={() => setActiveRoute('payroll')}>Review payroll</Button>
+          <Button variant="primary" onClick={() => setActiveRoute('employees')}>Employees</Button>
+        </div>
+      </div>
 
-      {/* 2. Key Numbers Strip */}
-      <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        {kpis.map((k) => {
-          const Icon = k.icon;
-          return (
-            <SpotlightPanel key={k.label} className="panel-surface p-5">
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <p className="text-xs font-semibold text-ink-muted">{k.label}</p>
-                  <p className="mt-1.5 font-display text-3xl font-bold text-ink tracking-tight">
-                    <CountUp value={k.value} prefix={k.prefix} onceKey={k.key} />
-                  </p>
-                  <p className="mt-1 text-xs text-ink-secondary">{k.note}</p>
-                </div>
-                <span className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-control', k.tone)}>
-                  <Icon className="h-4.5 w-4.5" />
-                </span>
-              </div>
-            </SpotlightPanel>
-          );
-        })}
+      {/* Spacious flat key numbers — no bordered boxes, no dividers */}
+      <section aria-label="Key metrics" className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-6">
+        {stats.map((s) => (
+          <div key={s.label} className="space-y-1">
+            <p className="text-xs font-medium text-ink-muted">{s.label}</p>
+            <p className="text-2xl sm:text-[28px] font-bold text-ink tabular-nums">{s.value}</p>
+            <p className="text-xs text-ink-secondary">{s.note}</p>
+          </div>
+        ))}
       </section>
 
-      {/* 3. Approval Inbox + Celebrations / Department Split */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <section className="lg:col-span-8 panel-surface overflow-hidden">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-line px-5 py-4">
-            <div className="flex items-center gap-2.5 flex-wrap">
-              <h2 className="font-display text-lg font-bold text-ink">Approval inbox</h2>
-              <Badge tone={totalInbox > 0 ? 'apricot' : 'success'} dot>{totalInbox} open</Badge>
-            </div>
+      {/* Main content: Approval list + Celebrations & Departments */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <section className="lg:col-span-8 bg-surface rounded-panel p-5 sm:p-6 space-y-5">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <h2 className="text-lg font-semibold text-ink">
+              Waiting for review <span className="font-normal text-ink-muted text-sm">({totalInbox})</span>
+            </h2>
             <div className="flex items-center gap-1 overflow-x-auto max-w-full">
               {(
                 [
@@ -275,173 +160,134 @@ export const OverviewPage: React.FC = () => {
                   key={f.id}
                   onClick={() => setInboxFilter(f.id)}
                   className={cn(
-                    'inline-flex items-center gap-1.5 rounded-[8px] px-2.5 py-1 text-xs font-semibold whitespace-nowrap transition-colors',
-                    inboxFilter === f.id ? 'bg-plum text-white dark:bg-orchid' : 'text-ink-secondary hover:bg-surface-muted'
+                    'rounded-control px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors',
+                    inboxFilter === f.id ? 'bg-accent-soft text-accent-text' : 'text-ink-secondary hover:bg-surface-muted'
                   )}
                 >
-                  {f.label} <span className="tabular-nums opacity-75">{f.count}</span>
+                  {f.label} ({f.count})
                 </button>
               ))}
             </div>
           </div>
 
-          <div className="divide-y divide-line overflow-hidden">
-            <AnimatePresence initial={false}>
-              {inboxItems.length === 0 ? (
-                <motion.div key="empty" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="p-6">
-                  <EmptyState icon={<CheckCircle2 className="h-5 w-5" />} title="Inbox zero" description="Every request here has been handled. Tap Undo in the toast bar to revert if needed." />
-                </motion.div>
-              ) : (
-                inboxItems.slice(0, 6).map((item) => {
-                  const emp = getEmployee(item.employeeId);
-                  return (
-                    <motion.div
-                      key={item.key}
-                      layout
-                      initial={{ opacity: 1, x: 0 }}
-                      exit={{ opacity: 0, x: 48, height: 0, paddingTop: 0, paddingBottom: 0 }}
-                      transition={{ duration: 0.22 }}
-                      className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 px-5 py-3.5 hover:bg-surface-muted/45 transition-colors overflow-hidden"
-                    >
-                      <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
-                        <Avatar firstName={emp?.firstName ?? 'P'} lastName={emp?.lastName ?? 'H'} color={emp?.avatarColor} size="sm" />
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <span className="text-sm font-bold text-ink">{emp ? `${emp.firstName} ${emp.lastName}` : 'Member'}</span>
-                            <Badge tone={item.tone}>{kindIcon(item.kind)} {item.pill}</Badge>
-                          </div>
-                          <p className="text-sm text-ink truncate mt-0.5">{item.title}</p>
-                          <p className="text-xs text-ink-muted truncate">{item.meta}</p>
+          {inboxItems.length === 0 ? (
+            <p className="py-8 text-sm text-ink-muted text-center">No pending items in this view</p>
+          ) : (
+            <div className="space-y-5">
+              {inboxItems.map((item) => {
+                const emp = getEmployee(item.employeeId);
+                return (
+                  <div
+                    key={item.key}
+                    className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
+                  >
+                    <div className="flex items-start gap-3 min-w-0 flex-1">
+                      <Avatar firstName={emp?.firstName ?? 'P'} lastName={emp?.lastName ?? 'H'} size="sm" />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-baseline gap-2">
+                          <span className="text-sm font-semibold text-ink">{emp ? `${emp.firstName} ${emp.lastName}` : 'Member'}</span>
+                          <span className={cn('text-xs font-medium', item.typeTone)}>{item.typeText}</span>
                         </div>
+                        <p className="text-sm text-ink mt-0.5 break-words">{item.title}</p>
+                        <p className="text-xs text-ink-muted break-words">{item.meta}</p>
                       </div>
-                      <div className="flex items-center gap-2 shrink-0">
-                        {item.onDecline && (
-                          <Button size="sm" variant="secondary" onClick={item.onDecline}>
-                            <X className="h-3.5 w-3.5 text-urgent" /> Decline
-                          </Button>
-                        )}
-                        <Button size="sm" variant="primary" onClick={item.onApprove}>
-                          <Check className="h-3.5 w-3.5" /> {item.approveLabel}
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      {item.onDecline && (
+                        <Button size="sm" variant="secondary" onClick={item.onDecline}>
+                          <X className="h-3.5 w-3.5" /> Decline
                         </Button>
-                      </div>
-                    </motion.div>
-                  );
-                })
-              )}
-            </AnimatePresence>
-          </div>
+                      )}
+                      <Button size="sm" variant="primary" onClick={item.onApprove}>
+                        <Check className="h-3.5 w-3.5" /> {item.approveLabel}
+                      </Button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </section>
 
-        <aside className="lg:col-span-4 space-y-5">
-          {/* Celebrations */}
-          <SpotlightPanel className="panel-surface p-5 space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="font-display text-base font-bold text-ink">Celebrations today</h2>
-              <span className="flex h-8 w-8 items-center justify-center rounded-control bg-apricot-soft text-apricot-ink">
-                <Cake className="h-4 w-4" />
-              </span>
-            </div>
+        <aside className="lg:col-span-4 space-y-8">
+          <section className="bg-surface rounded-panel p-5 sm:p-6 space-y-4">
+            <h2 className="text-lg font-semibold text-ink">Departments</h2>
             <div className="space-y-3">
-              {celebrations.map((emp) => (
-                <div key={emp.id} className="flex items-center gap-3 rounded-control bg-surface-muted/55 px-3 py-2.5">
-                  <Avatar firstName={emp.firstName} lastName={emp.lastName} color={emp.avatarColor} size="sm" />
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-bold text-ink">{emp.firstName} {emp.lastName}</p>
-                    <p className="truncate text-xs text-ink-secondary">{emp.birthdayToday ? 'Birthday today' : '5-year work anniversary'}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-            <Button variant="orchid" size="sm" className="w-full" onClick={() => triggerCelebration('Sent wishes to Elena and Amara')}>
-              <Sparkles className="h-3.5 w-3.5" /> Celebrate with team
-            </Button>
-          </SpotlightPanel>
-
-          {/* Department Split */}
-          <section className="panel-surface p-5 space-y-3.5">
-            <div className="flex items-center justify-between">
-              <h2 className="font-display text-base font-bold text-ink">Departments</h2>
-              <span className="text-xs text-ink-muted tabular-nums">{activeEmployees.length} total</span>
-            </div>
-            <div className="space-y-2.5">
               {departments.map((d) => {
                 const count = activeEmployees.filter((e) => e.department === d.id).length;
                 const pct = Math.round((count / Math.max(1, activeEmployees.length)) * 100);
                 return (
-                  <div key={d.id} className="space-y-1">
+                  <div key={d.id} className="space-y-1.5">
                     <div className="flex items-center justify-between text-xs">
-                      <span className="font-semibold text-ink">{d.name}</span>
+                      <span className="font-medium text-ink">{d.name}</span>
                       <span className="tabular-nums text-ink-secondary">{count} ({pct}%)</span>
                     </div>
-                    <div className="h-2 w-full rounded-full bg-surface-muted overflow-hidden">
-                      <motion.div
-                        initial={{ width: 0 }}
-                        animate={{ width: `${pct}%` }}
-                        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-                        className="h-full rounded-full"
-                        style={{ backgroundColor: d.color }}
-                      />
+                    <div className="h-1.5 w-full rounded-full bg-surface-muted overflow-hidden">
+                      <div className="h-full rounded-full bg-accent" style={{ width: `${pct}%` }} />
                     </div>
                   </div>
                 );
               })}
             </div>
           </section>
+
+          <section className="bg-surface rounded-panel p-5 sm:p-6 space-y-4">
+            <h2 className="text-lg font-semibold text-ink">Celebrations today</h2>
+            {celebrations.length === 0 ? (
+              <p className="text-sm text-ink-muted">No birthdays or anniversaries today</p>
+            ) : (
+              <>
+                <div className="space-y-3">
+                  {celebrations.map((emp) => (
+                    <div key={emp.id} className="flex items-center gap-3">
+                      <Avatar firstName={emp.firstName} lastName={emp.lastName} size="sm" />
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-medium text-ink">{emp.firstName} {emp.lastName}</p>
+                        <p className="text-xs text-ink-muted">{emp.birthdayToday ? 'Birthday today' : '5-year work anniversary'}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <Button size="sm" variant="secondary" className="w-full" onClick={() => triggerCelebration('Wishes sent to Elena and Amara')}>
+                  Send wishes
+                </Button>
+              </>
+            )}
+          </section>
         </aside>
       </div>
 
-      {/* 4. Trend Charts Row */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <section className="lg:col-span-6 panel-surface p-5">
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <h2 className="font-display text-base font-bold text-ink">Hiring & headcount trend</h2>
-              <p className="text-xs text-ink-muted">Steady growth over the last 6 months</p>
-            </div>
-            <Badge tone="success">+17.6%</Badge>
-          </div>
-          <div className="h-[250px]">
+      {/* Clean flat charts */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <section className="bg-surface rounded-panel p-5 sm:p-6">
+          <h2 className="text-lg font-semibold text-ink">Headcount trend</h2>
+          <p className="text-xs text-ink-muted mt-0.5 mb-5">Last 6 months</p>
+          <div className="h-[240px]">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={HIRING_TREND_DATA} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
-                <defs>
-                  <linearGradient id="plumOrchidGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#B65FCF" stopOpacity={0.34} />
-                    <stop offset="100%" stopColor="#FF9A62" stopOpacity={0.02} />
-                  </linearGradient>
-                </defs>
+              <AreaChart data={HIRING_TREND_DATA} margin={{ top: 8, right: 8, left: -24, bottom: 0 }}>
                 <CartesianGrid stroke={gridColor} vertical={false} />
-                <XAxis dataKey="month" tick={{ fontSize: 11, fill: axisColor }} axisLine={false} tickLine={false} />
-                <YAxis domain={[30, 44]} tick={{ fontSize: 11, fill: axisColor }} axisLine={false} tickLine={false} />
-                <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid var(--border-subtle)', background: 'var(--bg-surface)', color: 'var(--text-primary)', fontSize: 12 }} />
-                <Area type="monotone" dataKey="headcount" stroke="#B65FCF" strokeWidth={2.5} fill="url(#plumOrchidGrad)" name="Headcount" />
-                <Area type="monotone" dataKey="hires" stroke="#FF9A62" strokeWidth={2} fill="transparent" name="New hires" />
+                <XAxis dataKey="month" tick={{ fontSize: 12, fill: axisColor }} axisLine={false} tickLine={false} />
+                <YAxis domain={[30, 44]} tick={{ fontSize: 12, fill: axisColor }} axisLine={false} tickLine={false} />
+                <Tooltip contentStyle={{ borderRadius: 8, border: '1px solid var(--border-subtle)', background: 'var(--bg-surface)', color: 'var(--text-primary)', fontSize: 12 }} />
+                <Area type="monotone" dataKey="headcount" stroke="#2563EB" strokeWidth={2} fill={theme === 'dark' ? '#1E3A5F' : '#EFF6FF'} name="Headcount" />
               </AreaChart>
             </ResponsiveContainer>
           </div>
         </section>
 
-        <section className="lg:col-span-6 panel-surface p-5">
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <h2 className="font-display text-base font-bold text-ink">Weekly attendance</h2>
-              <p className="text-xs text-ink-muted">Present, late, and approved leave</p>
-            </div>
-            <div className="flex items-center gap-3 text-[11px] text-ink-secondary">
-              <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-mint" /> Present</span>
-              <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-apricot" /> Late</span>
-              <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-orchid" /> Leave</span>
-            </div>
-          </div>
-          <div className="h-[250px]">
+        <section className="bg-surface rounded-panel p-5 sm:p-6">
+          <h2 className="text-lg font-semibold text-ink">Weekly attendance</h2>
+          <p className="text-xs text-ink-muted mt-0.5 mb-5">Present, late, and leave</p>
+          <div className="h-[240px]">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={WEEKLY_ATTENDANCE_DATA} margin={{ top: 8, right: 8, left: -20, bottom: 0 }} barCategoryGap="28%">
+              <BarChart data={WEEKLY_ATTENDANCE_DATA} margin={{ top: 8, right: 8, left: -24, bottom: 0 }} barCategoryGap="28%">
                 <CartesianGrid stroke={gridColor} vertical={false} />
-                <XAxis dataKey="day" tick={{ fontSize: 11, fill: axisColor }} axisLine={false} tickLine={false} />
-                <YAxis tick={{ fontSize: 11, fill: axisColor }} axisLine={false} tickLine={false} />
-                <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid var(--border-subtle)', background: 'var(--bg-surface)', color: 'var(--text-primary)', fontSize: 12 }} />
-                <Bar dataKey="present" stackId="a" fill="#35B58A" name="Present" />
-                <Bar dataKey="late" stackId="a" fill="#FF9A62" name="Late" />
-                <Bar dataKey="leave" stackId="a" fill="#B65FCF" radius={[6, 6, 0, 0]} name="On leave" />
+                <XAxis dataKey="day" tick={{ fontSize: 12, fill: axisColor }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fontSize: 12, fill: axisColor }} axisLine={false} tickLine={false} />
+                <Tooltip contentStyle={{ borderRadius: 8, border: '1px solid var(--border-subtle)', background: 'var(--bg-surface)', color: 'var(--text-primary)', fontSize: 12 }} />
+                <Bar dataKey="present" stackId="a" fill="#2563EB" name="Present" />
+                <Bar dataKey="late" stackId="a" fill={theme === 'dark' ? '#6B7280' : '#9CA3AF'} name="Late" />
+                <Bar dataKey="leave" stackId="a" fill={theme === 'dark' ? '#374151' : '#D1D5DB'} name="Leave" />
               </BarChart>
             </ResponsiveContainer>
           </div>

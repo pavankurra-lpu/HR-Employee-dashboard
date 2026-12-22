@@ -351,35 +351,40 @@ export const AppStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   }, []);
 
   const login = useCallback((role: Role, employeeId?: string) => {
+    const nextRoute = role === 'hr' ? 'overview' : 'home';
+    window.history.replaceState(null, '', `#/${nextRoute}`);
     setState((prev: typeof state) => ({
       ...prev,
       isAuthenticated: true,
       role,
       currentUserId: employeeId ?? (role === 'hr' ? DEMO_HR_ID : DEMO_EMPLOYEE_ID),
-      activeRoute: role === 'hr' ? 'overview' : 'home',
+      activeRoute: nextRoute,
     }));
   }, []);
 
   const logout = useCallback(() => {
+    window.history.replaceState(null, '', '#/login');
     setState((prev: typeof state) => ({ ...prev, isAuthenticated: false }));
-    pushToast({ title: 'Signed out', description: 'See you next time on PeopleHub.', variant: 'info' });
+    pushToast({ title: 'Signed out', description: 'See you next time on PeopleHub', variant: 'info' });
   }, [pushToast]);
 
   const switchRole = useCallback((role: Role) => {
+    const nextRoute = role === 'hr' ? 'overview' : 'home';
+    window.history.replaceState(null, '', `#/${nextRoute}`);
     setState((prev: typeof state) => ({
       ...prev,
       role,
       currentUserId: role === 'hr' ? DEMO_HR_ID : DEMO_EMPLOYEE_ID,
-      activeRoute: role === 'hr' ? 'overview' : 'home',
+      activeRoute: nextRoute,
     }));
     pushToast({
       title: `Switched to ${role === 'hr' ? 'HR Admin' : 'Employee'} view`,
-      description: role === 'hr' ? 'Acting as Maya Patel (VP of People Ops)' : 'Acting as Aarav Sharma (Senior Frontend Engineer)',
       variant: 'info',
     });
   }, [pushToast]);
 
   const setActiveRoute = useCallback((route: string) => {
+    window.history.replaceState(null, '', `#/${route}`);
     setState((prev: typeof state) => ({ ...prev, activeRoute: route }));
   }, []);
 

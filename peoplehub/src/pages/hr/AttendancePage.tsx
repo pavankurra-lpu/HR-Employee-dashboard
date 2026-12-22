@@ -51,7 +51,7 @@ export const AttendancePage: React.FC = () => {
     <div className="space-y-6">
       <SectionHeader
         title="Attendance & Shifts"
-        subtitle="Daily check-in logs, late arrivals, shift schedules, and the company holiday calendar."
+        subtitle="Daily check-in logs, late arrivals, shift schedules, and the company holiday calendar"
         action={
           <Button variant="primary" onClick={() => setHolidayModal(true)}>
             <Plus className="h-4 w-4" /> Add Holiday
@@ -124,12 +124,12 @@ export const AttendancePage: React.FC = () => {
                   <th className="px-4 py-3">Note</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-line">
+              <tbody>
                 {(tab === 'late' ? lateArrivals : dailyRecords).map(({ record, emp }) => {
                   if (!emp) return null;
                   const dept = departments.find((d) => d.id === emp.department);
                   return (
-                    <tr key={record.id} className="hover:bg-canvas/50 transition-colors">
+                    <tr key={record.id} className="hover:bg-canvas transition-colors">
                       <td className="px-5 py-3">
                         <div className="flex items-center gap-2.5">
                           <Avatar firstName={emp.firstName} lastName={emp.lastName} color={emp.avatarColor} size="sm" />
@@ -166,7 +166,7 @@ export const AttendancePage: React.FC = () => {
                     <Badge tone="neutral">{count} assigned</Badge>
                   </div>
                   <h4 className="font-display text-sm font-bold text-ink">{sh.name}</h4>
-                  <p className="mt-1 text-xs font-semibold text-evergreen dark:text-marigold tabular-nums">{sh.startTime} – {sh.endTime}</p>
+                  <p className="mt-1 text-xs font-semibold text-accent-text tabular-nums">{sh.startTime} – {sh.endTime}</p>
                   <p className="mt-1 text-[11px] text-ink-muted">{sh.days} · {sh.graceMinutes}m grace</p>
                 </Card>
               );
@@ -202,7 +202,7 @@ export const AttendancePage: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {holidays.map((h) => (
             <Card key={h.id} className="p-4 flex items-start gap-3.5">
-              <div className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-panel bg-evergreen text-white ">
+              <div className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-panel bg-accent text-white ">
                 <span className="text-[9px] font-medium">{formatDate(h.date, { month: 'short' })}</span>
                 <span className="font-display text-base font-bold leading-none">{formatDate(h.date, { day: 'numeric' })}</span>
               </div>

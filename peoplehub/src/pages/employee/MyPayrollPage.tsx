@@ -37,7 +37,7 @@ export const MyPayrollPage: React.FC = () => {
     <div className="space-y-6">
       <SectionHeader
         title="My Payslips"
-        subtitle="Private compensation summary and downloadable monthly statements."
+        subtitle="Private compensation summary and downloadable monthly statements"
       />
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -51,7 +51,7 @@ export const MyPayrollPage: React.FC = () => {
         </Card>
         <Card className="p-5">
           <div className="text-xs font-medium text-ink-secondary">Recent Paid Total</div>
-          <div className="mt-1 font-display text-2xl font-bold text-moss tabular-nums">{formatCurrency(ytdNet)}</div>
+          <div className="mt-1 font-display text-2xl font-bold text-success-text tabular-nums">{formatCurrency(ytdNet)}</div>
         </Card>
       </div>
 
@@ -59,7 +59,7 @@ export const MyPayrollPage: React.FC = () => {
         {myPayslips.map((ps) => (
           <Card key={ps.id} className="p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
             <div className="flex items-center gap-3.5">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-panel bg-evergreen-soft text-evergreen dark:text-[#9FD3C5]">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-panel bg-accent-soft text-accent-text">
                 <CreditCard className="h-5 w-5" />
               </div>
               <div>
@@ -76,8 +76,8 @@ export const MyPayrollPage: React.FC = () => {
             <div className="grid grid-cols-4 gap-4 text-xs">
               <div><div className="text-ink-muted">Base</div><div className="font-bold text-ink tabular-nums">{formatCurrency(ps.basePay)}</div></div>
               <div><div className="text-ink-muted">Bonus</div><div className="font-bold text-ink tabular-nums">{formatCurrency(ps.bonus)}</div></div>
-              <div><div className="text-ink-muted">Tax</div><div className="font-bold text-coral-ink tabular-nums">-{formatCurrency(ps.deductions)}</div></div>
-              <div><div className="text-ink-muted">Net Pay</div><div className="font-bold text-moss tabular-nums">{formatCurrency(ps.netPay)}</div></div>
+              <div><div className="text-ink-muted">Tax</div><div className="font-bold text-danger-text tabular-nums">-{formatCurrency(ps.deductions)}</div></div>
+              <div><div className="text-ink-muted">Net Pay</div><div className="font-bold text-success-text tabular-nums">{formatCurrency(ps.netPay)}</div></div>
             </div>
 
             <Button size="sm" variant="secondary" onClick={() => handleDownload(ps)}>

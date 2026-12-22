@@ -110,7 +110,7 @@ export const EmployeesPage: React.FC = () => {
 
   const SortIcon = ({ col }: { col: SortKey }) => {
     if (sortKey !== col) return <ArrowUpDown className="h-3 w-3 text-ink-muted" />;
-    return sortDir === 'asc' ? <ArrowUp className="h-3 w-3 text-evergreen dark:text-marigold" /> : <ArrowDown className="h-3 w-3 text-evergreen dark:text-marigold" />;
+    return sortDir === 'asc' ? <ArrowUp className="h-3 w-3 text-accent-text" /> : <ArrowDown className="h-3 w-3 text-accent-text" />;
   };
 
   const allSelected = filtered.length > 0 && filtered.every((e) => selectedIds.includes(e.id));
@@ -194,7 +194,7 @@ export const EmployeesPage: React.FC = () => {
         managerId: departments.find((d) => d.id === form.department)?.leadId ?? null,
         status: form.status, workMode: form.workMode, location: form.location.trim(),
         joinDate: TODAY, birthDate: '06-15', onlineStatus: 'online', shiftId: form.shiftId,
-        bio: `${form.roleTitle} in ${form.department}.`, emergencyContact: 'Not provided',
+        bio: `${form.roleTitle} in ${form.department}`, emergencyContact: 'Pending contact',
         leaveBalance: {
           annual: { total: 20, used: 0 }, sick: { total: 10, used: 0 },
           casual: { total: 6, used: 0 }, parental: { total: 60, used: 0 },
@@ -239,12 +239,12 @@ export const EmployeesPage: React.FC = () => {
         {reports.length > 0 && (
           <div className="mt-3 flex flex-col items-center w-full">
             <div className="h-5 w-px bg-line-strong" />
-            <div className="flex flex-wrap justify-center gap-3 pt-3 border-t border-line-strong w-full max-w-5xl">
+            <div className="flex flex-wrap justify-center gap-3 pt-3 border-t border-line w-full max-w-5xl">
               {reports.map((r) => (
                 <button
                   key={r.id}
                   onClick={() => { setSelectedEmp(r); setDrawerTab('details'); }}
-                  className="flex items-center gap-2.5 rounded-panel border border-line bg-surface px-3 py-2.5 text-left hover:border-evergreen transition-colors w-52"
+                  className="flex items-center gap-2.5 rounded-panel border border-line bg-surface px-3 py-2.5 text-left hover:border-accent transition-colors w-52"
                 >
                   <Avatar firstName={r.firstName} lastName={r.lastName} color={r.avatarColor} size="sm" status={r.onlineStatus} />
                   <div className="min-w-0">
@@ -315,14 +315,14 @@ export const EmployeesPage: React.FC = () => {
               <button
                 onClick={() => setLayoutMode('list')}
                 aria-label="List view"
-                className={cn('rounded-[4px] p-1.5 transition-colors', layoutMode === 'list' ? 'bg-evergreen text-white' : 'text-ink-muted hover:text-ink')}
+                className={cn('rounded-control p-1.5 transition-colors', layoutMode === 'list' ? 'bg-accent text-white' : 'text-ink-muted hover:text-ink')}
               >
                 <List className="h-3.5 w-3.5" />
               </button>
               <button
                 onClick={() => setLayoutMode('grid')}
                 aria-label="Grid view"
-                className={cn('rounded-[4px] p-1.5 transition-colors', layoutMode === 'grid' ? 'bg-evergreen text-white' : 'text-ink-muted hover:text-ink')}
+                className={cn('rounded-control p-1.5 transition-colors', layoutMode === 'grid' ? 'bg-accent text-white' : 'text-ink-muted hover:text-ink')}
               >
                 <LayoutGrid className="h-3.5 w-3.5" />
               </button>
@@ -333,8 +333,8 @@ export const EmployeesPage: React.FC = () => {
 
       {/* Bulk Action Bar */}
       {view === 'directory' && selectedIds.length > 0 && (
-        <div className="rounded-control border border-marigold bg-marigold-soft px-4 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-          <span className="text-xs font-semibold text-marigold-ink">{selectedIds.length} selected</span>
+        <div className="rounded-control border border-marigold bg-warning-soft px-4 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <span className="text-xs font-semibold text-warning-text">{selectedIds.length} selected</span>
           <div className="flex flex-wrap items-center gap-2">
             <select value={bulkShiftId} onChange={(e) => setBulkShiftId(e.target.value)} className="control-input px-2 py-1 text-xs">
               {shifts.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
@@ -374,25 +374,25 @@ export const EmployeesPage: React.FC = () => {
                         Department <SortIcon col="department" />
                       </button>
                     </th>
-                    <th className="px-3 py-2.5">
+                    <th className="px-2 py-2.5">
                       <button onClick={() => toggleSort('location')} className="inline-flex items-center gap-1 hover:text-ink">
                         Location <SortIcon col="location" />
                       </button>
                     </th>
-                    <th className="px-3 py-2.5">
+                    <th className="px-2 py-2.5 hidden xl:table-cell">
                       <button onClick={() => toggleSort('joinDate')} className="inline-flex items-center gap-1 hover:text-ink">
                         Joined <SortIcon col="joinDate" />
                       </button>
                     </th>
-                    <th className="px-3 py-2.5">
+                    <th className="px-2 py-2.5">
                       <button onClick={() => toggleSort('status')} className="inline-flex items-center gap-1 hover:text-ink">
                         Status <SortIcon col="status" />
                       </button>
                     </th>
-                    <th className="px-4 py-2.5 text-right">Actions</th>
+                    <th className="px-3 py-2.5 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-line">
+                <tbody>
                   {filtered.map((emp) => {
                     const dept = departments.find((d) => d.id === emp.department);
                     const checked = selectedIds.includes(emp.id);
@@ -402,7 +402,7 @@ export const EmployeesPage: React.FC = () => {
                         onClick={() => { setSelectedEmp(emp); setDrawerTab('details'); }}
                         className={cn(
                           'transition-colors cursor-pointer',
-                          checked ? 'bg-evergreen-soft/45' : 'hover:bg-canvas/60'
+                          checked ? 'bg-accent-soft' : 'hover:bg-canvas'
                         )}
                       >
                         <td className="px-4 py-2.5" onClick={(e) => e.stopPropagation()}>
@@ -423,17 +423,17 @@ export const EmployeesPage: React.FC = () => {
                             {dept?.name}
                           </span>
                         </td>
-                        <td className="px-3 py-2.5 text-xs text-ink-secondary whitespace-nowrap">{emp.location}</td>
-                        <td className="px-3 py-2.5 text-xs tabular-nums text-ink-secondary whitespace-nowrap">{formatDate(emp.joinDate, { month: 'short', year: 'numeric' })}</td>
-                        <td className="px-3 py-2.5"><Badge tone={statusTone(emp.status)} dot>{emp.status.replace('_', ' ')}</Badge></td>
-                        <td className="px-4 py-2.5 text-right whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
+                        <td className="px-2 py-2.5 text-xs text-ink-secondary whitespace-nowrap">{emp.location}</td>
+                        <td className="px-2 py-2.5 text-xs tabular-nums text-ink-secondary whitespace-nowrap hidden xl:table-cell">{formatDate(emp.joinDate, { month: 'short', year: 'numeric' })}</td>
+                        <td className="px-2 py-2.5"><Badge tone={statusTone(emp.status)} dot>{emp.status.replace('_', ' ')}</Badge></td>
+                        <td className="px-3 py-2.5 text-right whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
                           <div className="inline-flex items-center gap-0.5">
                             <Button size="icon" variant="ghost" title="Edit employee" onClick={() => openEdit(emp)}>
                               <Edit3 className="h-3.5 w-3.5" />
                             </Button>
                             {emp.status !== 'inactive' && (
                               <Button size="icon" variant="ghost" title="Deactivate" onClick={() => setConfirmDeactivate(emp)}>
-                                <UserMinus className="h-3.5 w-3.5 text-coral" />
+                                <UserMinus className="h-3.5 w-3.5 text-danger-text" />
                               </Button>
                             )}
                           </div>
@@ -494,7 +494,7 @@ export const EmployeesPage: React.FC = () => {
           const shift = shifts.find((s) => s.id === live.shiftId);
           return (
             <div className="space-y-5">
-              <div className="flex items-center justify-between gap-4 rounded-panel border border-line bg-canvas/60 p-4">
+              <div className="flex items-center justify-between gap-4 rounded-panel border border-line bg-canvas p-4">
                 <div className="flex items-center gap-3.5 min-w-0">
                   <Avatar firstName={live.firstName} lastName={live.lastName} color={live.avatarColor} size="lg" status={live.onlineStatus} />
                   <div className="min-w-0">
@@ -526,16 +526,22 @@ export const EmployeesPage: React.FC = () => {
                   <p className="text-sm text-ink-secondary leading-relaxed">{live.bio}</p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                     {[
-                      { label: 'Work email', value: live.email, icon: Mail },
-                      { label: 'Phone', value: live.phone, icon: Phone },
+                      { label: 'Work email', value: live.email, href: `mailto:${live.email}`, icon: Mail },
+                      { label: 'Phone', value: live.phone, href: `tel:${live.phone.replace(/[^\d+]/g, '')}`, icon: Phone },
                       { label: 'Manager', value: manager ? `${manager.firstName} ${manager.lastName}` : 'Executive team', icon: Users },
                       { label: 'Join date', value: formatDate(live.joinDate), icon: History },
                       { label: 'Shift schedule', value: shift ? `${shift.name} (${shift.startTime}–${shift.endTime})` : 'Standard', icon: Building2 },
                       { label: 'Annual base', value: formatCurrency(live.salary.baseAnnual), icon: FileText },
                     ].map((row) => (
-                      <div key={row.label} className="rounded-control border border-line p-3">
-                        <div className="text-[11px] text-ink-muted">{row.label}</div>
-                        <div className="mt-1 font-semibold text-ink truncate">{row.value}</div>
+                      <div key={row.label} className="rounded-control bg-canvas p-3">
+                        <div className="text-xs text-ink-muted">{row.label}</div>
+                        {row.href ? (
+                          <a href={row.href} className="mt-1 block font-medium text-accent-text hover:underline truncate">
+                            {row.value}
+                          </a>
+                        ) : (
+                          <div className="mt-1 font-medium text-ink truncate">{row.value}</div>
+                        )}
                       </div>
                     ))}
                   </div>
@@ -558,7 +564,7 @@ export const EmployeesPage: React.FC = () => {
                     live.documents.map((doc) => (
                       <div key={doc.id} className="flex items-center justify-between gap-3 rounded-control border border-line p-3">
                         <div className="flex items-center gap-3 min-w-0">
-                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-evergreen-soft text-evergreen dark:text-[#9FD3C5]">
+                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-accent-soft text-accent-text">
                             <FileText className="h-4 w-4" />
                           </div>
                           <div className="min-w-0">
@@ -577,7 +583,7 @@ export const EmployeesPage: React.FC = () => {
                 <div className="space-y-3 border-l-2 border-line pl-4 ml-2">
                   {live.history.map((h) => (
                     <div key={h.id} className="relative">
-                      <span className="absolute -left-[22px] top-1 h-2.5 w-2.5 rounded-full bg-evergreen ring-4 ring-surface" />
+                      <span className="absolute -left-[22px] top-1 h-2.5 w-2.5 rounded-full bg-accent ring-4 ring-surface" />
                       <div className="text-[11px] text-ink-muted">{formatDate(h.date)}</div>
                       <div className="text-sm font-semibold text-ink">{h.title}</div>
                       <p className="text-xs text-ink-secondary mt-0.5">{h.description}</p>
@@ -590,7 +596,7 @@ export const EmployeesPage: React.FC = () => {
         })()}
       </Drawer>
 
-      <Modal open={formOpen} onClose={() => setFormOpen(false)} title={editingEmp ? `Edit ${editingEmp.firstName} ${editingEmp.lastName}` : 'Add new employee'} subtitle="Changes sync immediately with the Employee portal and Org chart." size="lg">
+      <Modal open={formOpen} onClose={() => setFormOpen(false)} title={editingEmp ? `Edit ${editingEmp.firstName} ${editingEmp.lastName}` : 'Add new employee'} subtitle="Changes sync immediately with the Employee portal and Org chart" size="lg">
         <form onSubmit={handleSave} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Input label="First name" value={form.firstName} onChange={(e) => setForm({ ...form, firstName: e.target.value })} placeholder="Jordan" />
@@ -616,7 +622,7 @@ export const EmployeesPage: React.FC = () => {
               <option value="inactive">Inactive</option>
             </Select>
           </div>
-          {formError && <p className="text-xs font-medium text-coral-ink">{formError}</p>}
+          {formError && <p className="text-xs font-medium text-danger-text">{formError}</p>}
           <div className="flex justify-end gap-2 pt-2">
             <Button type="button" variant="secondary" onClick={() => setFormOpen(false)}>Cancel</Button>
             <Button type="submit" variant="primary">{editingEmp ? 'Save changes' : 'Add employee'}</Button>

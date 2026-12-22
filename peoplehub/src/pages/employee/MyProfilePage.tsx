@@ -37,7 +37,7 @@ export const MyProfilePage: React.FC = () => {
     <div className="space-y-6">
       <SectionHeader
         title="Profile & Documents"
-        subtitle="Keep your personal details up to date and securely upload verification files."
+        subtitle="Keep your personal details up to date and securely upload verification files"
         action={
           <Button variant="primary" onClick={() => setDocModal(true)}>
             <Upload className="h-4 w-4" /> Upload Document
@@ -50,11 +50,15 @@ export const MyProfilePage: React.FC = () => {
           <div className="flex items-center gap-4">
             <Avatar firstName={currentUser.firstName} lastName={currentUser.lastName} color={currentUser.avatarColor} size="xl" status="online" />
             <div>
-              <h2 className="font-display text-xl font-bold text-ink">{currentUser.firstName} {currentUser.lastName}</h2>
+              <h2 className="text-xl font-bold text-ink">{currentUser.firstName} {currentUser.lastName}</h2>
               <p className="text-sm text-ink-secondary">{currentUser.roleTitle}</p>
-              <div className="mt-1.5 flex items-center gap-2">
-                <Badge tone="brand">{dept?.name}</Badge>
-                <Badge tone="neutral">{currentUser.code}</Badge>
+              <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+                <a href={`mailto:${currentUser.email}`} className="text-accent-text hover:underline">{currentUser.email}</a>
+                <a href={`tel:${currentUser.phone.replace(/[^\d+]/g, '')}`} className="text-accent-text hover:underline">{currentUser.phone}</a>
+              </div>
+              <div className="mt-1.5 flex items-center gap-3 text-xs text-ink-muted">
+                <span>{dept?.name}</span>
+                <span>{currentUser.code}</span>
               </div>
             </div>
           </div>
@@ -79,7 +83,7 @@ export const MyProfilePage: React.FC = () => {
             <div className="space-y-2">
               {currentUser.documents.map((doc) => (
                 <div key={doc.id} className="flex items-center gap-3 rounded-control border border-line p-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-evergreen-soft text-evergreen dark:text-[#9FD3C5]">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-accent-soft text-accent-text">
                     <FileText className="h-4 w-4" />
                   </div>
                   <div className="min-w-0 flex-1">
@@ -93,7 +97,7 @@ export const MyProfilePage: React.FC = () => {
 
           <Card className="p-5 space-y-3">
             <div className="flex items-center gap-2">
-              <Laptop className="h-4 w-4 text-evergreen dark:text-marigold" />
+              <Laptop className="h-4 w-4 text-accent-text" />
               <h3 className="font-display text-sm font-bold text-ink">Assigned Company Assets</h3>
             </div>
             <div className="flex flex-wrap gap-2">

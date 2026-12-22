@@ -34,7 +34,7 @@ export const MyLeavePage: React.FC = () => {
     <div className="space-y-6">
       <SectionHeader
         title="My Leave"
-        subtitle="Check your personal leave balances and track approval status in real time."
+        subtitle="Check your personal leave balances and track approval status in real time"
         action={
           <Button variant="primary" onClick={() => setOpen(true)}>
             <Plus className="h-4 w-4" /> Apply for Leave
@@ -45,9 +45,9 @@ export const MyLeavePage: React.FC = () => {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {(
           [
-            { key: 'annual', label: 'Annual Leave', color: 'bg-evergreen' },
+            { key: 'annual', label: 'Annual Leave', color: 'bg-accent' },
             { key: 'sick', label: 'Sick Leave', color: 'bg-moss' },
-            { key: 'casual', label: 'Casual Leave', color: 'bg-marigold' },
+            { key: 'casual', label: 'Casual Leave', color: 'bg-accent' },
             { key: 'parental', label: 'Parental Leave', color: 'bg-emerald-500' },
           ] as const
         ).map((item) => {
@@ -90,7 +90,7 @@ export const MyLeavePage: React.FC = () => {
               </div>
               <p className="mt-2 text-xs text-ink-secondary">{req.reason}</p>
               {req.comment && (
-                <p className="mt-2 rounded-control bg-surface-muted/70 px-3 py-2 text-[11px] text-ink-secondary">
+                <p className="mt-2 rounded-control bg-surface-muted px-3 py-2 text-[11px] text-ink-secondary">
                   <span className="font-semibold text-ink">HR Comment:</span> {req.comment}
                 </p>
               )}
@@ -99,7 +99,7 @@ export const MyLeavePage: React.FC = () => {
         )}
       </div>
 
-      <Modal open={open} onClose={() => setOpen(false)} title="Apply for Leave" subtitle="Your request appears instantly in the HR Admin portal." size="md">
+      <Modal open={open} onClose={() => setOpen(false)} title="Apply for Leave" subtitle="Your request appears instantly in the HR Admin portal" size="md">
         <form onSubmit={handleSubmit} className="space-y-4">
           <Select label="Leave type" value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value as LeaveType })}>
             <option value="annual">Annual Leave</option>
@@ -112,7 +112,7 @@ export const MyLeavePage: React.FC = () => {
             <Input label="End date" type="date" value={form.endDate} onChange={(e) => setForm({ ...form, endDate: e.target.value })} />
           </div>
           {daysPreview > 0 && (
-            <div className="rounded-control bg-evergreen-soft px-3 py-2 text-xs font-semibold text-evergreen dark:text-[#9FD3C5]">
+            <div className="rounded-control bg-accent-soft px-3 py-2 text-xs font-semibold text-accent-text">
               Total duration: {daysPreview} day(s)
             </div>
           )}

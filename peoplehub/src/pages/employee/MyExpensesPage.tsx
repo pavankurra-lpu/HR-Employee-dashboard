@@ -36,7 +36,7 @@ export const MyExpensesPage: React.FC = () => {
     <div className="space-y-6">
       <SectionHeader
         title="My Expenses"
-        subtitle="Submit reimbursement claims and track Finance approval status."
+        subtitle="Submit reimbursement claims and track Finance approval status"
         action={
           <Button variant="primary" onClick={() => setOpen(true)}>
             <Plus className="h-4 w-4" /> Submit Expense
@@ -57,7 +57,7 @@ export const MyExpensesPage: React.FC = () => {
                   <Badge tone={exp.status === 'approved' ? 'success' : exp.status === 'rejected' ? 'danger' : 'warning'} dot>{exp.status}</Badge>
                 </div>
                 <p className="mt-1 text-xs text-ink-secondary">{formatDate(exp.date)} · {exp.receiptName} · {exp.description}</p>
-                {exp.comment && <p className="mt-1.5 text-[11px] text-ink-muted italic">Note: {exp.comment}</p>}
+                {exp.comment && <p className="mt-1.5 text-[11px] text-ink-muted ">Note: {exp.comment}</p>}
               </div>
               <div className="font-display text-lg font-bold text-ink tabular-nums">{formatCurrency(exp.amount)}</div>
             </Card>
@@ -65,7 +65,7 @@ export const MyExpensesPage: React.FC = () => {
         </div>
       )}
 
-      <Modal open={open} onClose={() => setOpen(false)} title="Submit Expense Claim" subtitle="Claims sync immediately with HR Payroll reimbursements." size="md">
+      <Modal open={open} onClose={() => setOpen(false)} title="Submit Expense Claim" subtitle="Claims sync immediately with HR Payroll reimbursements" size="md">
         <form onSubmit={handleSubmit} className="space-y-4">
           <Input label="Expense title" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="Client lunch or software license" />
           <div className="grid grid-cols-2 gap-3">

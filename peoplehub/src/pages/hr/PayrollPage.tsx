@@ -29,7 +29,7 @@ export const PayrollPage: React.FC = () => {
     <div className="space-y-6">
       <SectionHeader
         title="Payroll & Reimbursements"
-        subtitle="Manage salary structures, run monthly payroll with a review step, and approve expenses."
+        subtitle="Manage salary structures, run monthly payroll with a review step, and approve expenses"
         action={
           <Button variant="secondary" onClick={exportPayrollCsv}>
             <Download className="h-4 w-4" /> Export Dec CSV
@@ -69,11 +69,11 @@ export const PayrollPage: React.FC = () => {
                 </div>
                 <div>
                   <div className="text-[10px] font-bold text-ink-muted">Deductions</div>
-                  <div className="font-display text-base font-bold text-coral-ink tabular-nums">-{formatCurrency(run.totalDeductions)}</div>
+                  <div className="font-display text-base font-bold text-danger-text tabular-nums">-{formatCurrency(run.totalDeductions)}</div>
                 </div>
                 <div>
                   <div className="text-[10px] font-bold text-ink-muted">Net Payout</div>
-                  <div className="font-display text-base font-bold text-moss tabular-nums">{formatCurrency(run.totalNet)}</div>
+                  <div className="font-display text-base font-bold text-success-text tabular-nums">{formatCurrency(run.totalNet)}</div>
                 </div>
               </div>
               {run.status !== 'processed' && (
@@ -102,12 +102,12 @@ export const PayrollPage: React.FC = () => {
                   <th className="px-4 py-3 text-right">Est. Monthly Net</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-line">
+              <tbody>
                 {employees.slice(0, 20).map((emp) => {
                   const grossMo = emp.salary.baseAnnual / 12 + emp.salary.allowanceMonthly;
                   const netMo = Math.round(grossMo * (1 - emp.salary.deductionPct / 100));
                   return (
-                    <tr key={emp.id} className="hover:bg-canvas/50">
+                    <tr key={emp.id} className="hover:bg-canvas">
                       <td className="px-5 py-3">
                         <div className="flex items-center gap-2.5">
                           <Avatar firstName={emp.firstName} lastName={emp.lastName} color={emp.avatarColor} size="sm" />
@@ -121,7 +121,7 @@ export const PayrollPage: React.FC = () => {
                       <td className="px-4 py-3 text-xs tabular-nums text-ink-secondary">{formatCurrency(emp.salary.bonusAnnual)}</td>
                       <td className="px-4 py-3 text-xs tabular-nums text-ink-secondary">{formatCurrency(emp.salary.allowanceMonthly)}/mo</td>
                       <td className="px-4 py-3 text-xs tabular-nums text-ink-secondary">{emp.salary.deductionPct}%</td>
-                      <td className="px-4 py-3 text-right text-xs font-bold tabular-nums text-moss">{formatCurrency(netMo)}</td>
+                      <td className="px-4 py-3 text-right text-xs font-bold tabular-nums text-success-text">{formatCurrency(netMo)}</td>
                     </tr>
                   );
                 })}
@@ -155,7 +155,7 @@ export const PayrollPage: React.FC = () => {
                   {exp.status === 'pending' && (
                     <div className="flex gap-1.5">
                       <Button size="sm" variant="secondary" onClick={() => reviewExpense(exp.id, 'rejected', 'Please attach itemized receipt.')}>
-                        <X className="h-3.5 w-3.5 text-coral" />
+                        <X className="h-3.5 w-3.5 text-danger-text" />
                       </Button>
                       <Button size="sm" onClick={() => reviewExpense(exp.id, 'approved', 'Approved for next payout.')}>
                         <Check className="h-3.5 w-3.5" /> Approve

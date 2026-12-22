@@ -52,7 +52,7 @@ export const OperationsPage: React.FC = () => {
     <div className="space-y-6">
       <SectionHeader
         title="Operations, Reports & Settings"
-        subtitle="Helpdesk tickets, company announcements, policies, CSV reports, and role permissions."
+        subtitle="Helpdesk tickets, company announcements, policies, CSV reports, and role permissions"
         action={
           tab === 'announcements' ? (
             <Button variant="primary" onClick={() => setAnnModal(true)}>
@@ -149,7 +149,7 @@ export const OperationsPage: React.FC = () => {
                   <span className="text-[11px] text-ink-muted">{formatDate(a.createdAt)}</span>
                 </div>
                 <Button size="icon" variant="ghost" onClick={() => deleteAnnouncement(a.id)} title="Delete">
-                  <Trash2 className="h-4 w-4 text-coral" />
+                  <Trash2 className="h-4 w-4 text-danger-text" />
                 </Button>
               </div>
               <h4 className="font-display text-base font-bold text-ink">{a.title}</h4>
@@ -251,7 +251,7 @@ export const OperationsPage: React.FC = () => {
 
           <Card className="overflow-hidden">
             <div className="flex items-center gap-2 border-b border-line px-5 py-4">
-              <Shield className="h-4 w-4 text-evergreen dark:text-marigold" />
+              <Shield className="h-4 w-4 text-accent-text" />
               <h3 className="font-display text-sm font-bold text-ink">Role Permissions Matrix</h3>
             </div>
             <div className="overflow-x-auto">
@@ -263,7 +263,7 @@ export const OperationsPage: React.FC = () => {
                     <th className="px-4 py-3 text-center">Employee (View / Create / Edit)</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-line">
+                <tbody>
                   {settings.permissions.map((perm) => (
                     <tr key={perm.module}>
                       <td className="px-5 py-3 text-xs font-bold text-ink">{perm.module}</td>
@@ -274,7 +274,7 @@ export const OperationsPage: React.FC = () => {
                               key={k}
                               onClick={() => togglePermission(perm.module, 'hrAdmin', k)}
                               className={`rounded-control px-2.5 py-1 text-[10px] font-medium border transition-colors ${
-                                perm.hrAdmin[k] ? 'border-moss bg-moss-soft text-moss-ink' : 'border-line text-ink-muted'
+                                perm.hrAdmin[k] ? 'border-moss bg-success-soft text-success-text-ink' : 'border-line text-ink-muted'
                               }`}
                             >
                               {k}
@@ -289,7 +289,7 @@ export const OperationsPage: React.FC = () => {
                               key={k}
                               onClick={() => togglePermission(perm.module, 'employee', k)}
                               className={`rounded-control px-2.5 py-1 text-[10px] font-medium border transition-colors ${
-                                perm.employee[k] ? 'border-evergreen bg-evergreen-soft text-evergreen dark:text-[#9FD3C5]' : 'border-line text-ink-muted'
+                                perm.employee[k] ? 'border-evergreen bg-accent-soft text-accent-text' : 'border-line text-ink-muted'
                               }`}
                             >
                               {k}
@@ -308,7 +308,7 @@ export const OperationsPage: React.FC = () => {
 
       <Modal open={annModal} onClose={() => setAnnModal(false)} title="Publish Announcement" size="md">
         <form onSubmit={handlePublishAnn} className="space-y-4">
-          <Input label="Title" value={annForm.title} onChange={(e) => setAnnForm({ ...annForm, title: e.target.value })} placeholder="Q1 All-Hands Meeting" />
+          <Input label="Title" value={annForm.title} onChange={(e) => setAnnForm({ ...annForm, title: e.target.value })} placeholder="Q1 all-hands meeting" />
           <Select label="Category" value={annForm.category} onChange={(e) => setAnnForm({ ...annForm, category: e.target.value as Announcement['category'] })}>
             <option value="Company">Company</option>
             <option value="Policy">Policy</option>

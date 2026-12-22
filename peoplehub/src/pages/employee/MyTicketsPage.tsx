@@ -30,7 +30,7 @@ export const MyTicketsPage: React.FC = () => {
     <div className="space-y-6">
       <SectionHeader
         title="HR Helpdesk"
-        subtitle="Raise private questions about payroll, benefits, IT hardware, or policies."
+        subtitle="Raise private questions about payroll, benefits, IT hardware, or policies"
         action={
           <Button variant="primary" onClick={() => setOpen(true)}>
             <Plus className="h-4 w-4" /> Raise Ticket
@@ -55,7 +55,7 @@ export const MyTicketsPage: React.FC = () => {
               </div>
               <p className="text-xs text-ink-secondary">{t.description}</p>
               {t.responses.length > 0 && (
-                <div className="space-y-2 rounded-control bg-surface-muted/60 p-3">
+                <div className="space-y-2 rounded-control bg-surface-muted p-3">
                   {t.responses.map((r) => {
                     const s = employees.find((e) => e.id === r.senderId);
                     return (

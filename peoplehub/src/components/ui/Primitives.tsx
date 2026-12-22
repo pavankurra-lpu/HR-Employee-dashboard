@@ -1,41 +1,16 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { AlertTriangle, CheckCircle2, Sparkles, X } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, X } from 'lucide-react';
 import { cn, getInitials } from '../../utils/helpers';
 
-// Cursor-tracking spotlight wrapper for key panels
+// Flat wrapper kept for API compatibility — no spotlight, no glow, no gradients
 export const SpotlightPanel: React.FC<{
   children: React.ReactNode;
   className?: string;
   dark?: boolean;
-}> = ({ children, className, dark }) => {
-  const ref = useRef<HTMLDivElement>(null);
+}> = ({ children, className }) => <div className={className}>{children}</div>;
 
-  const handleMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const el = ref.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    el.style.setProperty('--spot-x', `${e.clientX - rect.left}px`);
-    el.style.setProperty('--spot-y', `${e.clientY - rect.top}px`);
-    el.style.setProperty('--spot-opacity', dark ? '0.95' : '0.7');
-  };
-
-  const handleLeave = () => {
-    ref.current?.style.setProperty('--spot-opacity', '0');
-  };
-
-  return (
-    <div
-      ref={ref}
-      onMouseMove={handleMove}
-      onMouseLeave={handleLeave}
-      className={cn('spotlight-panel', className)}
-    >
-      {children}
-    </div>
-  );
-};
-
+// Clean solid surface — NO heavy shadows, NO borders everywhere
 export const Card: React.FC<{
   children: React.ReactNode;
   className?: string;
@@ -45,8 +20,8 @@ export const Card: React.FC<{
   <div
     onClick={onClick}
     className={cn(
-      'panel-surface',
-      hover && 'transition-all duration-200 hover:border-orchid/40 hover:-translate-y-0.5 cursor-pointer',
+      'bg-surface rounded-panel',
+      hover && 'transition-colors duration-150 hover:bg-surface-muted cursor-pointer',
       className
     )}
   >
@@ -62,8 +37,8 @@ export const SectionHeader: React.FC<{
 }> = ({ title, subtitle, action, badge }) => (
   <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between mb-6">
     <div className="min-w-0">
-      <div className="flex items-center gap-2.5 flex-wrap">
-        <h1 className="font-display text-2xl sm:text-[28px] font-bold tracking-tight text-ink leading-tight">{title}</h1>
+      <div className="flex items-baseline gap-3 flex-wrap">
+        <h1 className="text-2xl sm:text-[26px] font-bold text-ink leading-snug">{title}</h1>
         {badge}
       </div>
       {subtitle && <p className="mt-1 text-sm text-ink-secondary">{subtitle}</p>}
@@ -85,13 +60,13 @@ export const Button: React.FC<ButtonProps> = ({
   ...props
 }) => {
   const variants = {
-    primary: 'bg-apricot text-[#1C1224] hover:bg-apricot-hover shadow-apricot font-semibold border border-transparent',
-    gradient: 'bg-apricot text-[#1C1224] hover:bg-apricot-hover shadow-apricot font-semibold border border-transparent',
-    accent: 'bg-orchid text-white hover:bg-orchid-hover shadow-orchid font-semibold border border-transparent',
-    orchid: 'bg-orchid text-white hover:bg-orchid-hover shadow-orchid font-semibold border border-transparent',
-    secondary: 'bg-surface border border-line text-ink hover:bg-surface-muted hover:border-line-strong font-medium',
-    ghost: 'text-ink-secondary hover:bg-surface-muted hover:text-ink border border-transparent font-medium',
-    danger: 'bg-urgent text-white hover:bg-urgent-hover font-semibold border border-transparent',
+    primary: 'bg-accent text-white hover:bg-accent-hover font-medium',
+    gradient: 'bg-accent text-white hover:bg-accent-hover font-medium',
+    accent: 'bg-accent text-white hover:bg-accent-hover font-medium',
+    orchid: 'bg-accent text-white hover:bg-accent-hover font-medium',
+    secondary: 'bg-surface-muted text-ink hover:bg-line font-medium',
+    ghost: 'text-ink-secondary hover:bg-surface-muted hover:text-ink font-medium',
+    danger: 'bg-urgent text-white hover:bg-urgent-hover font-medium',
   };
   const sizes = {
     sm: 'px-3 py-1.5 text-xs rounded-control gap-1.5',
@@ -103,7 +78,7 @@ export const Button: React.FC<ButtonProps> = ({
     <button
       {...props}
       className={cn(
-        'inline-flex items-center justify-center whitespace-nowrap transition-all duration-150 active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none select-none',
+        'inline-flex items-center justify-center whitespace-nowrap transition-colors duration-150 disabled:opacity-50 disabled:pointer-events-none select-none',
         variants[variant],
         sizes[size],
         className
@@ -114,41 +89,25 @@ export const Button: React.FC<ButtonProps> = ({
   );
 };
 
+// Plain text status label — NO pills, NO background capsules, NO borders
 export const Badge: React.FC<{
   children: React.ReactNode;
   tone?: 'neutral' | 'brand' | 'success' | 'warning' | 'danger' | 'cyan' | 'orchid' | 'apricot';
   dot?: boolean;
   className?: string;
-}> = ({ children, tone = 'neutral', dot, className }) => {
+}> = ({ children, tone = 'neutral', className }) => {
   const tones = {
-    neutral: 'bg-surface-muted text-ink-secondary border-line',
-    brand: 'bg-orchid-soft text-orchid-ink border-transparent',
-    orchid: 'bg-orchid-soft text-orchid-ink border-transparent',
-    apricot: 'bg-apricot-soft text-apricot-ink border-transparent',
-    warning: 'bg-apricot-soft text-apricot-ink border-transparent',
-    success: 'bg-mint-soft text-mint-ink border-transparent',
-    cyan: 'bg-mint-soft text-mint-ink border-transparent',
-    danger: 'bg-urgent-soft text-urgent-ink border-transparent',
-  };
-  const dots = {
-    neutral: 'bg-ink-muted',
-    brand: 'bg-orchid',
-    orchid: 'bg-orchid',
-    apricot: 'bg-apricot',
-    warning: 'bg-apricot',
-    success: 'bg-mint',
-    cyan: 'bg-mint',
-    danger: 'bg-urgent',
+    neutral: 'text-ink-muted',
+    brand: 'text-accent-text',
+    orchid: 'text-accent-text',
+    apricot: 'text-warning-text',
+    warning: 'text-warning-text',
+    success: 'text-success-text',
+    cyan: 'text-success-text',
+    danger: 'text-danger-text',
   };
   return (
-    <span
-      className={cn(
-        'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold leading-4 whitespace-nowrap',
-        tones[tone],
-        className
-      )}
-    >
-      {dot && <span className={cn('h-1.5 w-1.5 shrink-0 rounded-full', dots[tone])} />}
+    <span className={cn('inline-flex items-center gap-1 text-xs font-medium whitespace-nowrap', tones[tone], className)}>
       {children}
     </span>
   );
@@ -161,7 +120,7 @@ export const Avatar: React.FC<{
   size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
   status?: 'online' | 'away' | 'offline';
   className?: string;
-}> = ({ firstName, lastName, color = '#8B3FA3', size = 'md', status, className }) => {
+}> = ({ firstName, lastName, size = 'md', status, className }) => {
   const sizes = {
     xs: 'h-6 w-6 text-[10px]',
     sm: 'h-8 w-8 text-[11px]',
@@ -177,16 +136,13 @@ export const Avatar: React.FC<{
     xl: 'h-3.5 w-3.5 ring-2',
   };
   const statusColor = {
-    online: 'bg-mint',
-    away: 'bg-apricot',
-    offline: 'bg-[#8F809B]',
+    online: 'bg-[#16A34A]',
+    away: 'bg-[#D97706]',
+    offline: 'bg-[#9CA3AF]',
   };
   return (
     <span className={cn('relative inline-flex shrink-0 align-middle', sizes[size], className)}>
-      <span
-        style={{ background: `linear-gradient(135deg, ${color}, ${color}dd)` }}
-        className="flex h-full w-full items-center justify-center rounded-full font-display font-bold text-white select-none shadow-inner"
-      >
+      <span className="flex h-full w-full items-center justify-center rounded-full bg-surface-muted text-ink font-semibold select-none">
         {getInitials(firstName, lastName)}
       </span>
       {status && (
@@ -212,42 +168,26 @@ export const Input: React.FC<InputProps> = ({
   error,
   leftIcon,
   rightSlot,
-  dark,
   className,
   ...props
 }) => (
   <label className="block space-y-1.5">
-    {label && (
-      <span className={cn('block text-xs font-semibold', dark ? 'text-[#DCD2E5]' : 'text-ink-secondary')}>
-        {label}
-      </span>
-    )}
+    {label && <span className="block text-xs font-medium text-ink-secondary">{label}</span>}
     <div
       className={cn(
-        'flex items-center gap-2.5 rounded-control border px-3 transition-all duration-150',
-        dark
-          ? 'bg-white/[0.06] border-white/15 focus-within:border-apricot focus-within:ring-2 focus-within:ring-apricot/30'
-          : 'bg-surface border-line hover:border-line-strong focus-within:border-orchid focus-within:ring-2 focus-within:ring-orchid/20',
-        error && 'border-urgent focus-within:border-urgent focus-within:ring-urgent/25',
-        props.disabled && 'opacity-60'
+        'flex items-center gap-2 rounded-control border bg-surface px-3 transition-colors duration-150',
+        error ? 'border-urgent' : 'border-line hover:border-line-strong focus-within:border-accent',
+        props.disabled && 'opacity-60 bg-surface-muted'
       )}
     >
-      {leftIcon && (
-        <span className={cn('flex shrink-0 items-center', dark ? 'text-[#B5A5C4]' : 'text-ink-muted')}>
-          {leftIcon}
-        </span>
-      )}
+      {leftIcon && <span className="flex shrink-0 items-center text-ink-muted">{leftIcon}</span>}
       <input
         {...props}
-        className={cn(
-          'w-full min-w-0 bg-transparent py-2.5 text-sm focus:outline-none',
-          dark ? 'text-white placeholder:text-[#9887A9]' : 'text-ink placeholder:text-ink-muted',
-          className
-        )}
+        className={cn('w-full min-w-0 bg-transparent py-2 text-sm text-ink placeholder:text-ink-muted focus:outline-none', className)}
       />
       {rightSlot && <span className="flex shrink-0 items-center">{rightSlot}</span>}
     </div>
-    {error && <span className={cn('block text-xs', dark ? 'text-[#FF9DA6]' : 'text-urgent-ink')}>{error}</span>}
+    {error && <span className="block text-xs text-danger-text">{error}</span>}
   </label>
 );
 
@@ -258,11 +198,11 @@ export const Select: React.FC<React.SelectHTMLAttributes<HTMLSelectElement> & { 
   ...props
 }) => (
   <label className="block space-y-1.5">
-    {label && <span className="block text-xs font-semibold text-ink-secondary">{label}</span>}
+    {label && <span className="block text-xs font-medium text-ink-secondary">{label}</span>}
     <select
       {...props}
       className={cn(
-        'w-full rounded-control border border-line bg-surface px-3 py-2 text-sm text-ink transition-colors hover:border-line-strong focus:border-orchid focus:outline-none focus:ring-2 focus:ring-orchid/20',
+        'w-full rounded-control border border-line bg-surface px-3 py-2 text-sm text-ink transition-colors hover:border-line-strong focus:border-accent focus:outline-none',
         className
       )}
     >
@@ -278,16 +218,16 @@ export const Textarea: React.FC<React.TextareaHTMLAttributes<HTMLTextAreaElement
   ...props
 }) => (
   <label className="block space-y-1.5">
-    {label && <span className="block text-xs font-semibold text-ink-secondary">{label}</span>}
+    {label && <span className="block text-xs font-medium text-ink-secondary">{label}</span>}
     <textarea
       {...props}
       className={cn(
-        'w-full rounded-control border border-line bg-surface px-3 py-2 text-sm text-ink placeholder:text-ink-muted transition-colors hover:border-line-strong focus:border-orchid focus:outline-none focus:ring-2 focus:ring-orchid/20 resize-none',
-        error && 'border-urgent focus:border-urgent focus:ring-urgent/25',
+        'w-full rounded-control border bg-surface px-3 py-2 text-sm text-ink placeholder:text-ink-muted transition-colors focus:outline-none resize-none',
+        error ? 'border-urgent' : 'border-line hover:border-line-strong focus:border-accent',
         className
       )}
     />
-    {error && <span className="block text-xs text-urgent-ink">{error}</span>}
+    {error && <span className="block text-xs text-danger-text">{error}</span>}
   </label>
 );
 
@@ -297,8 +237,8 @@ export const Toggle: React.FC<{ checked: boolean; onChange: (v: boolean) => void
   label,
 }) => (
   <button type="button" role="switch" aria-checked={checked} onClick={() => onChange(!checked)} className="inline-flex items-center gap-2.5 text-sm text-ink">
-    <span className={cn('relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors duration-200', checked ? 'bg-orchid' : 'bg-line-strong')}>
-      <span className={cn('inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform duration-200', checked ? 'translate-x-[18px]' : 'translate-x-1')} />
+    <span className={cn('relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors duration-150', checked ? 'bg-accent' : 'bg-line-strong')}>
+      <span className={cn('inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform duration-150', checked ? 'translate-x-[18px]' : 'translate-x-1')} />
     </span>
     {label && <span>{label}</span>}
   </button>
@@ -306,16 +246,13 @@ export const Toggle: React.FC<{ checked: boolean; onChange: (v: boolean) => void
 
 export const ProgressBar: React.FC<{ value: number; color?: string; className?: string; height?: string }> = ({
   value,
-  color = 'bg-orchid',
   className,
-  height = 'h-2',
+  height = 'h-1.5',
 }) => (
   <div className={cn('w-full overflow-hidden rounded-full bg-surface-muted', height, className)}>
-    <motion.div
-      initial={{ width: 0 }}
-      animate={{ width: `${Math.max(0, Math.min(100, value))}%` }}
-      transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-      className={cn('h-full rounded-full', color === 'accent-gradient' ? 'bg-gradient-to-r from-orchid to-apricot' : color)}
+    <div
+      style={{ width: `${Math.max(0, Math.min(100, value))}%` }}
+      className="h-full rounded-full bg-accent transition-all duration-200"
     />
   </div>
 );
@@ -326,7 +263,7 @@ export const Tabs: React.FC<{
   onChange: (id: string) => void;
   className?: string;
 }> = ({ tabs, active, onChange, className }) => (
-  <div className={cn('inline-flex items-center gap-1 rounded-control bg-surface-muted p-1 border border-line overflow-x-auto max-w-full', className)}>
+  <div className={cn('inline-flex items-center gap-1 overflow-x-auto max-w-full', className)}>
     {tabs.map((tab) => {
       const isActive = tab.id === active;
       return (
@@ -334,26 +271,15 @@ export const Tabs: React.FC<{
           key={tab.id}
           onClick={() => onChange(tab.id)}
           className={cn(
-            'relative inline-flex items-center gap-1.5 rounded-[7px] px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors duration-150',
-            isActive ? 'text-ink' : 'text-ink-muted hover:text-ink'
+            'inline-flex items-center gap-1.5 rounded-control px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-colors duration-150',
+            isActive ? 'bg-accent-soft text-accent-text' : 'text-ink-secondary hover:bg-surface-muted hover:text-ink'
           )}
         >
-          {isActive && (
-            <motion.span
-              layoutId="active-tab-pill"
-              transition={{ type: 'spring', stiffness: 460, damping: 36 }}
-              className="absolute inset-0 rounded-[7px] bg-surface border border-line shadow-sm"
-            />
+          {tab.icon}
+          <span>{tab.label}</span>
+          {typeof tab.count === 'number' && (
+            <span className="text-xs text-ink-muted tabular-nums">({tab.count})</span>
           )}
-          <span className="relative z-10 flex items-center gap-1.5">
-            {tab.icon}
-            {tab.label}
-            {typeof tab.count === 'number' && (
-              <span className={cn('rounded-full px-1.5 text-[10px] tabular-nums', isActive ? 'bg-apricot-soft text-apricot-ink' : 'bg-surface-muted text-ink-muted')}>
-                {tab.count}
-              </span>
-            )}
-          </span>
         </button>
       );
     })}
@@ -380,17 +306,17 @@ export const Modal: React.FC<{
     <AnimatePresence>
       {open && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} className="absolute inset-0 bg-[#110B17]/60 backdrop-blur-sm" />
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }} onClick={onClose} className="absolute inset-0 bg-black/45" />
           <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 14 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: 8 }}
-            transition={{ type: 'spring', stiffness: 400, damping: 32 }}
-            className={cn('relative z-10 w-full rounded-panel glass-surface max-h-[90vh] flex flex-col overflow-hidden', widths[size])}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 6 }}
+            transition={{ duration: 0.16 }}
+            className={cn('relative z-10 w-full rounded-panel bg-surface border border-line max-h-[90vh] flex flex-col overflow-hidden', widths[size])}
           >
-            <div className="flex items-start justify-between gap-4 border-b border-line px-6 py-4">
+            <div className="flex items-start justify-between gap-4 px-6 py-4 border-b border-line">
               <div>
-                <h3 className="font-display text-lg font-bold text-ink">{title}</h3>
+                <h3 className="text-lg font-semibold text-ink">{title}</h3>
                 {subtitle && <p className="mt-0.5 text-xs text-ink-secondary">{subtitle}</p>}
               </div>
               <button onClick={onClose} aria-label="Close modal" className="rounded-control p-1.5 text-ink-muted hover:bg-surface-muted hover:text-ink transition-colors">
@@ -424,17 +350,17 @@ export const Drawer: React.FC<{
     <AnimatePresence>
       {open && (
         <div className="fixed inset-0 z-50 flex justify-end">
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} className="absolute inset-0 bg-[#110B17]/55 backdrop-blur-[3px]" />
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }} onClick={onClose} className="absolute inset-0 bg-black/40" />
           <motion.div
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
-            transition={{ type: 'spring', stiffness: 360, damping: 34 }}
-            className={cn('relative z-10 flex h-full w-full flex-col bg-surface border-l border-line shadow-drawer', width)}
+            transition={{ duration: 0.2, ease: 'easeOut' }}
+            className={cn('relative z-10 flex h-full w-full flex-col bg-surface border-l border-line', width)}
           >
-            <div className="flex items-start justify-between gap-4 border-b border-line px-6 py-4">
+            <div className="flex items-start justify-between gap-4 px-6 py-4 border-b border-line">
               <div>
-                <h3 className="font-display text-lg font-bold text-ink">{title}</h3>
+                <h3 className="text-lg font-semibold text-ink">{title}</h3>
                 {subtitle && <p className="mt-0.5 text-xs text-ink-secondary">{subtitle}</p>}
               </div>
               <button onClick={onClose} aria-label="Close drawer" className="rounded-control p-1.5 text-ink-muted hover:bg-surface-muted hover:text-ink transition-colors">
@@ -460,7 +386,7 @@ export const ConfirmDialog: React.FC<{
 }> = ({ open, onClose, onConfirm, title, description, confirmLabel = 'Confirm', danger = true }) => (
   <Modal open={open} onClose={onClose} title={title} size="sm">
     <div className="flex gap-3">
-      <div className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-control', danger ? 'bg-urgent-soft text-urgent-ink' : 'bg-orchid-soft text-orchid-ink')}>
+      <div className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-surface-muted', danger ? 'text-danger-text' : 'text-accent-text')}>
         {danger ? <AlertTriangle className="h-5 w-5" /> : <CheckCircle2 className="h-5 w-5" />}
       </div>
       <p className="text-sm text-ink-secondary leading-relaxed">{description}</p>
@@ -480,11 +406,11 @@ export const EmptyState: React.FC<{
   description: string;
   action?: React.ReactNode;
 }> = ({ icon, title, description, action }) => (
-  <div className="flex flex-col items-center justify-center rounded-panel border border-dashed border-line-strong bg-surface-muted/45 px-6 py-10 text-center">
-    <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-control bg-orchid-soft text-orchid-ink">
+  <div className="flex flex-col items-center justify-center rounded-panel bg-surface px-6 py-12 text-center">
+    <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-control bg-surface-muted text-ink-secondary">
       {icon}
     </div>
-    <h4 className="font-display text-sm font-bold text-ink">{title}</h4>
+    <h4 className="text-sm font-semibold text-ink">{title}</h4>
     <p className="mt-1 max-w-sm text-xs text-ink-secondary">{description}</p>
     {action && <div className="mt-4">{action}</div>}
   </div>
@@ -494,8 +420,6 @@ export const SkeletonBlock: React.FC<{ className?: string }> = ({ className }) =
   <div className={cn('rounded-control bg-surface-muted animate-pulse', className)} />
 );
 
-const animatedOnceKeys = new Set<string>();
-
 export const CountUp: React.FC<{
   value: number;
   prefix?: string;
@@ -503,34 +427,8 @@ export const CountUp: React.FC<{
   decimals?: number;
   duration?: number;
   onceKey?: string;
-}> = ({ value, prefix = '', suffix = '', decimals = 0, duration = 650, onceKey }) => {
-  const alreadyRan = onceKey ? animatedOnceKeys.has(onceKey) : false;
-  const [display, setDisplay] = useState(alreadyRan ? value : 0);
-  const startedRef = useRef(alreadyRan);
-
-  useEffect(() => {
-    const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced || startedRef.current) {
-      setDisplay(value);
-      return;
-    }
-    startedRef.current = true;
-    if (onceKey) animatedOnceKeys.add(onceKey);
-
-    let frame = 0;
-    const start = performance.now();
-    const tick = (now: number) => {
-      const progress = Math.min(1, (now - start) / duration);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      setDisplay(value * eased);
-      if (progress < 1) frame = requestAnimationFrame(tick);
-      else setDisplay(value);
-    };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [value, duration, onceKey]);
-
-  const formatted = decimals > 0 ? display.toFixed(decimals) : Math.round(display).toLocaleString('en-US');
+}> = ({ value, prefix = '', suffix = '', decimals = 0 }) => {
+  const formatted = decimals > 0 ? value.toFixed(decimals) : Math.round(value).toLocaleString('en-US');
   return <span className="tabular-nums">{prefix}{formatted}{suffix}</span>;
 };
 
@@ -544,45 +442,38 @@ export const CelebrationBurst: React.FC<{ trigger: number; message: string | nul
   useEffect(() => {
     if (!trigger) return;
     setVisible(true);
-    const t = window.setTimeout(() => {
-      setVisible(false);
-      onDone();
-    }, 2800);
+    const t = window.setTimeout(() => { setVisible(false); onDone(); }, 2200);
     return () => window.clearTimeout(t);
   }, [trigger, onDone]);
 
   if (!visible) return null;
-  const colors = ['#FF9A62', '#B65FCF', '#35B58A', '#F7F5F9', '#D9424E'];
+  const colors = ['#2563EB', '#15803D', '#D97706', '#6B7280'];
 
   return (
     <>
       <div className="pointer-events-none fixed inset-0 z-[9998] overflow-hidden">
-        {Array.from({ length: 28 }).map((_, i) => (
+        {Array.from({ length: 18 }).map((_, i) => (
           <span
             key={`${trigger}-${i}`}
-            className="confetti-piece rounded-[3px]"
+            className="confetti-piece rounded-[2px]"
             style={{
-              left: `${(i * 3.6 + 3) % 94}%`,
-              width: `${6 + (i % 3) * 2}px`,
-              height: `${9 + (i % 3) * 3}px`,
+              left: `${(i * 5 + 6) % 92}%`,
+              width: '7px',
+              height: '9px',
               backgroundColor: colors[i % colors.length],
-              animationDelay: `${(i % 6) * 0.06}s`,
-              ['--dur' as string]: `${1.8 + (i % 4) * 0.25}s`,
+              animationDelay: `${(i % 5) * 0.05}s`,
             }}
           />
         ))}
       </div>
       {message && (
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: 8 }}
-          className="fixed top-20 left-1/2 z-[9999] -translate-x-1/2 flex items-center gap-2 rounded-panel bg-plum text-white px-4 py-2.5 text-sm font-semibold shadow-glass border border-white/15 whitespace-nowrap"
-        >
-          <Sparkles className="h-4 w-4 text-apricot shrink-0" />
-          <span>{message}</span>
-        </motion.div>
+        <div className="fixed bottom-20 lg:bottom-5 left-1/2 z-[9999] -translate-x-1/2 rounded-control bg-ink text-surface px-4 py-2.5 text-sm font-medium whitespace-nowrap">
+          {message}
+        </div>
       )}
     </>
   );
 };
+
+// Suppress unused ref warning
+export { useRef };

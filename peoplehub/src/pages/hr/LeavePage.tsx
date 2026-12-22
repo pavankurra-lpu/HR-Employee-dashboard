@@ -39,7 +39,7 @@ export const LeavePage: React.FC = () => {
     <div className="space-y-6">
       <SectionHeader
         title="Leave Management"
-        subtitle="Approve or decline requests with comments, inspect balances, and view the team calendar."
+        subtitle="Approve or decline requests with comments, inspect balances, and view the team calendar"
         badge={pendingCount > 0 ? <Badge tone="warning" dot>{pendingCount} awaiting action</Badge> : undefined}
       />
 
@@ -60,7 +60,7 @@ export const LeavePage: React.FC = () => {
                 key={s}
                 onClick={() => setFilter(s)}
                 className={`rounded-control px-3 py-1.5 text-xs font-semibold capitalize transition-colors ${
-                  filter === s ? 'bg-evergreen text-white' : 'bg-surface border border-line text-ink-secondary hover:bg-surface-muted'
+                  filter === s ? 'bg-accent text-white' : 'bg-surface border border-line text-ink-secondary hover:bg-surface-muted'
                 }`}
               >
                 {s}
@@ -95,7 +95,7 @@ export const LeavePage: React.FC = () => {
                       </p>
                       <p className="mt-1 text-xs text-ink-secondary">{req.reason}</p>
                       {req.comment && (
-                        <p className="mt-2 rounded-control bg-surface-muted/70 px-3 py-1.5 text-[11px] text-ink-secondary italic">
+                        <p className="mt-2 rounded-control bg-surface-muted px-3 py-1.5 text-[11px] text-ink-secondary ">
                           HR note: “{req.comment}”
                         </p>
                       )}
@@ -104,7 +104,7 @@ export const LeavePage: React.FC = () => {
                   {req.status === 'pending' && (
                     <div className="flex items-center gap-2 shrink-0">
                       <Button size="sm" variant="secondary" onClick={() => openDecision(req, 'rejected')}>
-                        <X className="h-3.5 w-3.5 text-coral" /> Reject
+                        <X className="h-3.5 w-3.5 text-danger-text" /> Reject
                       </Button>
                       <Button size="sm" variant="primary" onClick={() => openDecision(req, 'approved')}>
                         <Check className="h-3.5 w-3.5" /> Approve
@@ -131,11 +131,11 @@ export const LeavePage: React.FC = () => {
                   <th className="px-4 py-3">Parental Used</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-line">
+              <tbody>
                 {employees.slice(0, 20).map((emp) => {
                   const annLeft = emp.leaveBalance.annual.total - emp.leaveBalance.annual.used;
                   return (
-                    <tr key={emp.id} className="hover:bg-canvas/50">
+                    <tr key={emp.id} className="hover:bg-canvas">
                       <td className="px-5 py-3">
                         <div className="flex items-center gap-2.5">
                           <Avatar firstName={emp.firstName} lastName={emp.lastName} color={emp.avatarColor} size="sm" />
@@ -190,7 +190,7 @@ export const LeavePage: React.FC = () => {
         open={Boolean(reviewing)}
         onClose={() => setReviewing(null)}
         title={reviewing?.decision === 'approved' ? 'Approve Leave Request' : 'Decline Leave Request'}
-        subtitle="Add an optional comment — the employee will receive this notification immediately."
+        subtitle="Add an optional comment — the employee will receive this notification immediately"
         size="sm"
       >
         <form onSubmit={confirmDecision} className="space-y-4">

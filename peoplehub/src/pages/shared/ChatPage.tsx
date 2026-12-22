@@ -181,7 +181,7 @@ export const ChatPage: React.FC = () => {
     const parts = text.split(/(@[A-Z][a-z]+(?:\s[A-Z][a-z]+)?)/g);
     return parts.map((part, idx) =>
       part.startsWith('@') ? (
-        <span key={idx} className="rounded-[4px] bg-marigold-soft px-1 py-0.5 font-semibold text-marigold-ink">
+        <span key={idx} className="rounded-control bg-warning-soft px-1 py-0.5 font-semibold text-warning-text">
           {part}
         </span>
       ) : (
@@ -197,7 +197,7 @@ export const ChatPage: React.FC = () => {
       {/* Left Channels Rail — full screen on mobile when mobileScreen === 'list' */}
       <aside
         className={cn(
-          'w-full md:w-64 lg:w-68 shrink-0 border-r border-line bg-canvas/55 flex flex-col',
+          'w-full md:w-64 lg:w-68 shrink-0 border-r border-line bg-canvas flex flex-col',
           mobileScreen === 'chat' && 'hidden md:flex'
         )}
       >
@@ -220,7 +220,7 @@ export const ChatPage: React.FC = () => {
                   className={cn(
                     'w-full flex items-center gap-2 rounded-control px-2.5 py-1.5 text-[13px] font-medium transition-colors',
                     activeChannel.id === ch.id
-                      ? 'bg-evergreen text-white'
+                      ? 'bg-accent text-white'
                       : 'text-ink-secondary hover:bg-surface-muted hover:text-ink'
                   )}
                 >
@@ -231,7 +231,7 @@ export const ChatPage: React.FC = () => {
                   )}
                   <span className="truncate flex-1 text-left">{ch.name}</span>
                   {ch.unreadCount > 0 && (
-                    <span className="rounded-full bg-marigold px-1.5 py-0.5 text-[10px] font-semibold text-[#15211E] leading-none tabular-nums">
+                    <span className="text-xs font-semibold tabular-nums text-ink-muted text-[10px] font-semibold text-white leading-none tabular-nums">
                       {ch.unreadCount}
                     </span>
                   )}
@@ -258,14 +258,14 @@ export const ChatPage: React.FC = () => {
                     className={cn(
                       'w-full flex items-center gap-2.5 rounded-control px-2.5 py-1.5 text-[13px] font-medium transition-colors',
                       activeChannel.id === dm.id
-                        ? 'bg-evergreen text-white'
+                        ? 'bg-accent text-white'
                         : 'text-ink-secondary hover:bg-surface-muted hover:text-ink'
                     )}
                   >
                     <Avatar firstName={other.firstName} lastName={other.lastName} color={other.avatarColor} size="xs" status={other.onlineStatus} />
                     <span className="truncate flex-1 text-left">{other.firstName} {other.lastName}</span>
                     {dm.unreadCount > 0 && (
-                      <span className="rounded-full bg-marigold px-1.5 py-0.5 text-[10px] font-semibold text-[#15211E] leading-none tabular-nums">
+                      <span className="text-xs font-semibold tabular-nums text-ink-muted text-[10px] font-semibold text-white leading-none tabular-nums">
                         {dm.unreadCount}
                       </span>
                     )}
@@ -294,7 +294,7 @@ export const ChatPage: React.FC = () => {
               <ArrowLeft className="h-4 w-4" />
             </button>
             {activeChannel.type === 'channel' ? (
-              <Hash className="h-4 w-4 text-evergreen dark:text-marigold shrink-0" />
+              <Hash className="h-4 w-4 text-accent-text shrink-0" />
             ) : activeDmPartner ? (
               <Avatar firstName={activeDmPartner.firstName} lastName={activeDmPartner.lastName} color={activeDmPartner.avatarColor} size="xs" status={activeDmPartner.onlineStatus} />
             ) : null}
@@ -323,7 +323,7 @@ export const ChatPage: React.FC = () => {
               onClick={() => { setThreadMessageId(null); setDetailsOpen((d) => !d); }}
               className={cn(
                 'rounded-control border p-1.5 transition-colors',
-                detailsOpen ? 'border-evergreen bg-evergreen-soft text-evergreen' : 'border-line text-ink-secondary hover:bg-surface-muted'
+                detailsOpen ? 'border-evergreen bg-accent-soft text-accent-text' : 'border-line text-ink-secondary hover:bg-surface-muted'
               )}
               title="Channel details & pins"
             >
@@ -345,7 +345,7 @@ export const ChatPage: React.FC = () => {
               <div key={day.dayKey} className="space-y-4">
                 <div className="flex items-center gap-3">
                   <div className="h-px flex-1 bg-line" />
-                  <span className="rounded-full border border-line bg-canvas px-3 py-0.5 text-[11px] font-medium text-ink-secondary">
+                  <span className="px-2 text-xs font-medium text-ink-muted text-[11px] font-medium text-ink-secondary">
                     {day.label}
                   </span>
                   <div className="h-px flex-1 bg-line" />
@@ -381,11 +381,11 @@ export const ChatPage: React.FC = () => {
                                 <div
                                   key={msg.id}
                                   className={cn(
-                                    'group relative rounded-control px-2.5 py-1.5 -mx-2.5 hover:bg-canvas/70 transition-colors',
-                                    msg.pinned && !msg.deleted && 'bg-marigold-soft/45 border border-marigold/40'
+                                    'group relative rounded-control px-2.5 py-1.5 -mx-2.5 hover:bg-canvas transition-colors',
+                                    msg.pinned && !msg.deleted && 'bg-warning-soft border border-line'
                                   )}
                                 >
-                                  <p className={cn('text-sm leading-relaxed break-words', msg.deleted ? 'italic text-ink-muted' : 'text-ink')}>
+                                  <p className={cn('text-sm leading-relaxed break-words', msg.deleted ? ' text-ink-muted' : 'text-ink')}>
                                     {renderMessageText(msg.text)}
                                   </p>
 
@@ -393,7 +393,7 @@ export const ChatPage: React.FC = () => {
                                     <div className="mt-2 flex flex-wrap gap-2">
                                       {msg.attachments.map((att, i) => (
                                         <div key={i} className="inline-flex items-center gap-2 rounded-control border border-line bg-canvas px-3 py-1.5 text-xs">
-                                          <Paperclip className="h-3.5 w-3.5 text-evergreen dark:text-marigold" />
+                                          <Paperclip className="h-3.5 w-3.5 text-accent-text" />
                                           <span className="font-medium text-ink">{att.name}</span>
                                           <span className="text-ink-muted">{att.size}</span>
                                         </div>
@@ -402,9 +402,9 @@ export const ChatPage: React.FC = () => {
                                   )}
 
                                   {msg.poll && !msg.deleted && (
-                                    <div className="mt-2 max-w-md rounded-panel border border-line bg-canvas/50 p-3 space-y-2">
+                                    <div className="mt-2 max-w-md rounded-panel border border-line bg-canvas p-3 space-y-2">
                                       <div className="flex items-center gap-1.5 text-xs font-semibold text-ink">
-                                        <BarChart3 className="h-3.5 w-3.5 text-evergreen dark:text-marigold" />
+                                        <BarChart3 className="h-3.5 w-3.5 text-accent-text" />
                                         {msg.poll.question}
                                       </div>
                                       {msg.poll.options.map((opt) => {
@@ -416,10 +416,10 @@ export const ChatPage: React.FC = () => {
                                             onClick={() => votePoll(msg.id, opt.id)}
                                             className={cn(
                                               'relative w-full overflow-hidden rounded-control border px-3 py-1.5 text-left text-xs transition-colors',
-                                              voted ? 'border-evergreen bg-evergreen-soft/50' : 'border-line bg-surface hover:border-line-strong'
+                                              voted ? 'border-evergreen bg-accent-soft' : 'border-line bg-surface hover:border-line'
                                             )}
                                           >
-                                            <div style={{ width: `${pct}%` }} className="absolute inset-y-0 left-0 bg-evergreen/15 transition-all duration-300" />
+                                            <div style={{ width: `${pct}%` }} className="absolute inset-y-0 left-0 bg-accent/15 transition-all duration-300" />
                                             <div className="relative z-10 flex items-center justify-between gap-2">
                                               <span className="font-medium text-ink">{opt.text}</span>
                                               <span className="tabular-nums font-semibold text-ink-secondary">{opt.votes.length} ({pct}%)</span>
@@ -440,8 +440,8 @@ export const ChatPage: React.FC = () => {
                                             key={r.emoji}
                                             onClick={() => toggleReaction(msg.id, r.emoji)}
                                             className={cn(
-                                              'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs transition-colors',
-                                              active ? 'border-marigold bg-marigold-soft text-marigold-ink' : 'border-line bg-surface text-ink-secondary hover:bg-surface-muted'
+                                              'inline-flex items-center gap-1 rounded-control border px-2 py-0.5 text-xs transition-colors',
+                                              active ? 'border-marigold text-warning-text' : 'border-line bg-surface text-ink-secondary hover:bg-surface-muted'
                                             )}
                                           >
                                             <span>{r.emoji}</span>
@@ -452,7 +452,7 @@ export const ChatPage: React.FC = () => {
                                       {msg.replies.length > 0 && (
                                         <button
                                           onClick={() => { setDetailsOpen(false); setThreadMessageId(msg.id); }}
-                                          className="inline-flex items-center gap-1 rounded-full border border-line bg-surface px-2.5 py-0.5 text-[11px] font-medium text-evergreen hover:bg-evergreen-soft dark:text-marigold"
+                                          className="inline-flex items-center gap-1 rounded-control bg-surface-muted px-2.5 py-0.5 text-[11px] font-medium text-accent-text hover:bg-accent-soft dark:text-marigold"
                                         >
                                           <MessageSquare className="h-3 w-3" />
                                           {msg.replies.length} {msg.replies.length === 1 ? 'reply' : 'replies'}
@@ -462,30 +462,30 @@ export const ChatPage: React.FC = () => {
                                   )}
 
                                   {!msg.deleted && (
-                                    <div className="opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity absolute right-1 -top-3 flex items-center gap-0.5 rounded-control border border-line bg-surface p-0.5 shadow-menu">
+                                    <div className="opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity absolute right-1 -top-3 flex items-center gap-0.5 rounded-control border border-line bg-surface p-0.5 ">
                                       <div className="relative">
-                                        <button onClick={() => setEmojiPickerFor(emojiPickerFor === msg.id ? null : msg.id)} className="rounded-[4px] p-1 text-ink-muted hover:bg-surface-muted hover:text-ink" title="React">
+                                        <button onClick={() => setEmojiPickerFor(emojiPickerFor === msg.id ? null : msg.id)} className="rounded-control p-1 text-ink-muted hover:bg-surface-muted hover:text-ink" title="React">
                                           <Smile className="h-3.5 w-3.5" />
                                         </button>
                                         {emojiPickerFor === msg.id && (
-                                          <div className="absolute right-0 bottom-8 z-30 flex gap-1 rounded-control border border-line bg-surface p-1 shadow-menu">
+                                          <div className="absolute right-0 bottom-8 z-30 flex gap-1 rounded-control border border-line bg-surface p-1 ">
                                             {QUICK_EMOJIS.map((em) => (
-                                              <button key={em} onClick={() => { toggleReaction(msg.id, em); setEmojiPickerFor(null); }} className="rounded-[4px] px-1.5 py-0.5 text-sm hover:bg-surface-muted">
+                                              <button key={em} onClick={() => { toggleReaction(msg.id, em); setEmojiPickerFor(null); }} className="rounded-control px-1.5 py-0.5 text-sm hover:bg-surface-muted">
                                                 {em}
                                               </button>
                                             ))}
                                           </div>
                                         )}
                                       </div>
-                                      <button onClick={() => { setDetailsOpen(false); setThreadMessageId(msg.id); }} className="rounded-[4px] p-1 text-ink-muted hover:bg-surface-muted hover:text-ink" title="Reply in thread">
+                                      <button onClick={() => { setDetailsOpen(false); setThreadMessageId(msg.id); }} className="rounded-control p-1 text-ink-muted hover:bg-surface-muted hover:text-ink" title="Reply in thread">
                                         <MessageSquare className="h-3.5 w-3.5" />
                                       </button>
                                       {role === 'hr' && (
                                         <>
-                                          <button onClick={() => togglePinMessage(msg.id)} className="rounded-[4px] p-1 text-ink-muted hover:bg-surface-muted hover:text-marigold-ink" title="Pin">
+                                          <button onClick={() => togglePinMessage(msg.id)} className="rounded-control p-1 text-ink-muted hover:bg-surface-muted hover:text-warning-text" title="Pin">
                                             <Pin className="h-3.5 w-3.5" />
                                           </button>
-                                          <button onClick={() => deleteChatMessage(msg.id)} className="rounded-[4px] p-1 text-ink-muted hover:bg-coral-soft hover:text-coral-ink" title="Remove message">
+                                          <button onClick={() => deleteChatMessage(msg.id)} className="rounded-control p-1 text-ink-muted hover:bg-danger-soft hover:text-danger-text" title="Remove message">
                                             <Trash2 className="h-3.5 w-3.5" />
                                           </button>
                                         </>
@@ -508,9 +508,9 @@ export const ChatPage: React.FC = () => {
           {typingChannelId === activeChannel.id && typingUserName && (
             <div className="text-xs text-ink-muted flex items-center gap-2">
               <span className="inline-flex gap-0.5">
-                <span className="h-1.5 w-1.5 rounded-full bg-evergreen animate-bounce" />
-                <span className="h-1.5 w-1.5 rounded-full bg-evergreen animate-bounce [animation-delay:0.15s]" />
-                <span className="h-1.5 w-1.5 rounded-full bg-evergreen animate-bounce [animation-delay:0.3s]" />
+                <span className="h-1.5 w-1.5 rounded-full bg-accent animate-bounce" />
+                <span className="h-1.5 w-1.5 rounded-full bg-accent animate-bounce [animation-delay:0.15s]" />
+                <span className="h-1.5 w-1.5 rounded-full bg-accent animate-bounce [animation-delay:0.3s]" />
               </span>
               <span>{typingUserName} is typing...</span>
             </div>
@@ -522,13 +522,13 @@ export const ChatPage: React.FC = () => {
         <div className="border-t border-line p-3 bg-surface shrink-0">
           {!canPost ? (
             <div className="flex items-center justify-center gap-2 rounded-control border border-line bg-canvas px-4 py-2.5 text-xs text-ink-secondary">
-              <Lock className="h-3.5 w-3.5 text-marigold-ink" />
+              <Lock className="h-3.5 w-3.5 text-warning-text" />
               Only HR admins can post in <strong>#announcements</strong>.
             </div>
           ) : (
             <form onSubmit={handleSend} className="relative space-y-2">
               {mentionMatches.length > 0 && (
-                <div className="absolute bottom-full left-0 mb-2 z-30 w-64 rounded-panel border border-line bg-surface shadow-menu p-1.5">
+                <div className="absolute bottom-full left-0 mb-2 z-30 w-64 rounded-panel border border-line bg-surface  p-1.5">
                   {mentionMatches.map((emp) => (
                     <button
                       type="button"
@@ -544,23 +544,23 @@ export const ChatPage: React.FC = () => {
               )}
 
               {pendingAttachment && (
-                <div className="inline-flex items-center gap-2 rounded-control border border-line bg-evergreen-soft px-2.5 py-1 text-xs text-evergreen">
+                <div className="inline-flex items-center gap-2 rounded-control border border-line bg-accent-soft px-2.5 py-1 text-xs text-accent-text">
                   <Paperclip className="h-3 w-3" />
                   <span>{pendingAttachment.name}</span>
                   <button type="button" onClick={() => setPendingAttachment(null)}><X className="h-3 w-3" /></button>
                 </div>
               )}
 
-              <div className="flex items-center gap-2 rounded-control border border-line bg-canvas/50 px-2 py-1.5 focus-within:border-evergreen focus-within:ring-2 focus-within:ring-marigold/35">
+              <div className="flex items-center gap-2 rounded-control border border-line bg-canvas px-2 py-1.5 focus-within:border-evergreen focus-within:ring-2 focus-within:ring-marigold/35">
                 <button
                   type="button"
                   onClick={() => setPendingAttachment({ name: `Notes_${Math.floor(Math.random() * 99)}.pdf`, size: '420 KB', type: 'pdf' })}
-                  className="rounded-[4px] p-1.5 text-ink-muted hover:bg-surface hover:text-ink"
+                  className="rounded-control p-1.5 text-ink-muted hover:bg-surface hover:text-ink"
                   title="Attach file"
                 >
                   <Paperclip className="h-4 w-4" />
                 </button>
-                <button type="button" onClick={() => setPollOpen(true)} className="rounded-[4px] p-1.5 text-ink-muted hover:bg-surface hover:text-ink" title="Create poll">
+                <button type="button" onClick={() => setPollOpen(true)} className="rounded-control p-1.5 text-ink-muted hover:bg-surface hover:text-ink" title="Create poll">
                   <BarChart3 className="h-4 w-4" />
                 </button>
                 <input
@@ -586,7 +586,7 @@ export const ChatPage: React.FC = () => {
             animate={{ width: 312, opacity: 1 }}
             exit={{ width: 0, opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="hidden lg:flex flex-col border-l border-line bg-canvas/40 overflow-hidden shrink-0"
+            className="hidden lg:flex flex-col border-l border-line bg-canvas overflow-hidden shrink-0"
           >
             <div className="h-14 flex items-center justify-between border-b border-line px-4 shrink-0">
               <h4 className="font-display text-sm font-bold text-ink">{activeThread ? 'Thread' : 'Details'}</h4>

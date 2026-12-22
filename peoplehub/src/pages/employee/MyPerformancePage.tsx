@@ -33,7 +33,7 @@ export const MyPerformancePage: React.FC = () => {
     <div className="space-y-6">
       <SectionHeader
         title="Goals & Feedback"
-        subtitle="Track your OKR progress and exchange thoughtful praise or coaching."
+        subtitle="Track your OKR progress and exchange thoughtful praise or coaching"
         action={
           <>
             <Button variant="secondary" onClick={() => setFbModal(true)}>
@@ -65,7 +65,7 @@ export const MyPerformancePage: React.FC = () => {
                   <h4 className="mt-2 font-display text-sm font-bold text-ink">{g.title}</h4>
                   <p className="mt-1 text-xs text-ink-secondary">{g.description}</p>
                 </div>
-                <button onClick={() => deleteGoal(g.id)} className="rounded-control p-1.5 text-ink-muted hover:text-coral">
+                <button onClick={() => deleteGoal(g.id)} className="rounded-control p-1.5 text-ink-muted hover:text-danger-text">
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
               </div>

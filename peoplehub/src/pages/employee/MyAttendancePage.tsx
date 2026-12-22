@@ -31,12 +31,12 @@ export const MyAttendancePage: React.FC = () => {
   return (
     <div className="space-y-6">
       <SectionHeader
-        title="My Attendance"
-        subtitle="Track your clock-ins, shift schedule, and personal monthly attendance history."
+        title="My attendance"
+        subtitle={isClockedIn ? `Clocked in today · ${formatDuration(elapsed)} elapsed` : 'Not clocked in yet today'}
         action={
-          <Button variant={isClockedIn ? 'danger' : 'gradient'} onClick={isClockedIn ? clockOut : clockIn}>
+          <Button variant={isClockedIn ? 'danger' : 'primary'} onClick={isClockedIn ? clockOut : clockIn}>
             {isClockedIn ? <Square className="h-4 w-4 fill-current" /> : <Play className="h-4 w-4 fill-current" />}
-            {isClockedIn ? `Clock Out (${formatDuration(elapsed)})` : 'Clock In Now'}
+            {isClockedIn ? 'Clock out' : 'Clock in'}
           </Button>
         }
       />
@@ -45,7 +45,7 @@ export const MyAttendancePage: React.FC = () => {
         <Card className="p-4">
           <div className="text-xs font-medium text-ink-secondary">Assigned Shift</div>
           <div className="mt-1 font-display text-lg font-bold text-ink">{myShift?.name ?? 'Core Day'}</div>
-          <div className="text-xs text-evergreen dark:text-marigold font-semibold mt-0.5 tabular-nums">
+          <div className="text-xs text-accent-text font-semibold mt-0.5 tabular-nums">
             {myShift?.startTime} – {myShift?.endTime} ({myShift?.days})
           </div>
         </Card>
@@ -74,9 +74,9 @@ export const MyAttendancePage: React.FC = () => {
                 <th className="px-4 py-3">Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-line">
+            <tbody>
               {myLogs.map((r) => (
-                <tr key={r.id} className="hover:bg-canvas/50">
+                <tr key={r.id} className="hover:bg-canvas">
                   <td className="px-5 py-3 text-xs font-bold text-ink">{formatDate(r.date, { weekday: 'short', month: 'short', day: 'numeric' })}</td>
                   <td className="px-4 py-3 text-xs tabular-nums text-ink">{r.clockIn ?? '—'}</td>
                   <td className="px-4 py-3 text-xs tabular-nums text-ink">{r.clockOut ?? (r.clockIn ? 'In progress' : '—')}</td>
