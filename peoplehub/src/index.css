@@ -3,66 +3,60 @@
 @tailwind utilities;
 
 :root {
-  --bg-canvas: #F1F4F2;
+  --bg-canvas: #F7F5F9;
   --bg-surface: #FFFFFF;
-  --bg-surface-muted: #E7ECE9;
+  --bg-surface-muted: #EFEBF3;
   --bg-surface-elevated: #FFFFFF;
-  --bg-sidebar: #123C35;
-  --sidebar-hover: rgba(255, 255, 255, 0.07);
-  --sidebar-active: rgba(242, 179, 61, 0.15);
-  --sidebar-text: #EDF2EF;
-  --sidebar-text-muted: #98B0A8;
-  --sidebar-border: rgba(255, 255, 255, 0.10);
-  --text-primary: #15211E;
-  --text-secondary: #41514C;
-  --text-muted: #657670;
-  --border-subtle: rgba(21, 33, 30, 0.11);
-  --border-strong: rgba(21, 33, 30, 0.20);
-  --evergreen: #123C35;
-  --evergreen-hover: #0D2D28;
-  --evergreen-soft: #E3ECE8;
-  --marigold-soft: #FDF3DC;
-  --marigold-ink: #7A5208;
-  --coral-soft: #FCEAE7;
-  --coral-ink: #9E2E1F;
-  --moss: #236B5B;
-  --moss-soft: #E2EFEA;
-  --moss-ink: #164B3F;
+  --glass-bg: rgba(255, 255, 255, 0.72);
+  --glass-border: rgba(28, 18, 36, 0.08);
+  --text-primary: #1C1224;
+  --text-secondary: #51435E;
+  --text-muted: #7C6E8A;
+  --border-subtle: rgba(28, 18, 36, 0.09);
+  --border-strong: rgba(28, 18, 36, 0.16);
+  --edge-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  --apricot-soft: rgba(255, 154, 98, 0.18);
+  --apricot-ink: #8E4014;
+  --orchid-soft: rgba(182, 95, 207, 0.13);
+  --orchid-ink: #722989;
+  --mint-soft: rgba(53, 181, 138, 0.14);
+  --mint-ink: #176A4E;
+  --urgent-soft: rgba(217, 66, 78, 0.12);
+  --urgent-ink: #A0202B;
+  --shadow-panel: 0 2px 6px rgba(28, 18, 36, 0.04), 0 14px 32px rgba(28, 18, 36, 0.06);
+  --shadow-glass: 0 12px 40px rgba(28, 18, 36, 0.12), 0 2px 8px rgba(182, 95, 207, 0.08);
   color-scheme: light;
 }
 
 .dark {
-  --bg-canvas: #0C1412;
-  --bg-surface: #121D1A;
-  --bg-surface-muted: #182622;
-  --bg-surface-elevated: #1B2B26;
-  --bg-sidebar: #09100E;
-  --sidebar-hover: rgba(255, 255, 255, 0.06);
-  --sidebar-active: rgba(242, 179, 61, 0.15);
-  --sidebar-text: #E9F0EC;
-  --sidebar-text-muted: #7F968F;
-  --sidebar-border: rgba(233, 240, 236, 0.09);
-  --text-primary: #ECF1EE;
-  --text-secondary: #B2C3BC;
-  --text-muted: #7D918A;
-  --border-subtle: rgba(236, 241, 238, 0.10);
-  --border-strong: rgba(236, 241, 238, 0.19);
-  --evergreen: #22665A;
-  --evergreen-hover: #2A786A;
-  --evergreen-soft: #172B26;
-  --marigold-soft: rgba(242, 179, 61, 0.16);
-  --marigold-ink: #F5C76A;
-  --coral-soft: rgba(228, 96, 78, 0.16);
-  --coral-ink: #F29385;
-  --moss: #4FA891;
-  --moss-soft: rgba(79, 168, 145, 0.16);
-  --moss-ink: #84CBB8;
+  --bg-canvas: #120B18;
+  --bg-surface: #1C1224;
+  --bg-surface-muted: #261931;
+  --bg-surface-elevated: #23162D;
+  --glass-bg: rgba(28, 18, 36, 0.72);
+  --glass-border: rgba(255, 255, 255, 0.10);
+  --text-primary: #F7F3FA;
+  --text-secondary: #C5B9D1;
+  --text-muted: #91829F;
+  --border-subtle: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.17);
+  --edge-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --apricot-soft: rgba(255, 154, 98, 0.18);
+  --apricot-ink: #FFB387;
+  --orchid-soft: rgba(182, 95, 207, 0.22);
+  --orchid-ink: #E0A4F1;
+  --mint-soft: rgba(53, 181, 138, 0.18);
+  --mint-ink: #72D8B5;
+  --urgent-soft: rgba(217, 66, 78, 0.20);
+  --urgent-ink: #F58C94;
+  --shadow-panel: 0 2px 8px rgba(0, 0, 0, 0.36), 0 18px 36px rgba(0, 0, 0, 0.26);
+  --shadow-glass: 0 16px 48px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(182, 95, 207, 0.12);
   color-scheme: dark;
 }
 
 @layer base {
   html {
-    font-family: 'Instrument Sans', system-ui, -apple-system, sans-serif;
+    font-family: 'Manrope', system-ui, -apple-system, sans-serif;
     scroll-behavior: smooth;
   }
 
@@ -73,49 +67,127 @@
   }
 
   h1, h2, h3, h4, h5, h6, .font-display {
-    font-family: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
+    font-family: 'Sora', system-ui, -apple-system, sans-serif;
     letter-spacing: -0.025em;
   }
 
   *:focus-visible {
-    outline: 2px solid #F2B33D;
+    outline: 2px solid #FF9A62;
     outline-offset: 2px;
   }
 }
 
-/* Fine paper grain — used ONLY on Login page and HR Overview header */
-.paper-grain {
+/* Surface Level 1: Textured canvas background */
+.textured-canvas {
+  background-color: var(--bg-canvas);
+  background-image:
+    radial-gradient(at 8% 0%, rgba(182, 95, 207, 0.09) 0px, transparent 42%),
+    radial-gradient(at 92% 4%, rgba(255, 154, 98, 0.09) 0px, transparent 40%),
+    radial-gradient(at 50% 100%, rgba(53, 181, 138, 0.06) 0px, transparent 45%);
+}
+
+.dark .textured-canvas {
+  background-image:
+    radial-gradient(at 10% 0%, rgba(182, 95, 207, 0.20) 0px, transparent 46%),
+    radial-gradient(at 90% 10%, rgba(255, 154, 98, 0.12) 0px, transparent 42%),
+    radial-gradient(at 50% 100%, rgba(53, 181, 138, 0.08) 0px, transparent 48%);
+}
+
+/* Surface Level 2: Solid raised panel with fine light edge + soft colored shadow */
+.panel-surface,
+.card-surface {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 18px;
+  box-shadow: var(--shadow-panel), var(--edge-highlight);
+}
+
+/* Surface Level 3: Floating glass */
+.glass-surface {
+  background-color: var(--glass-bg);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-glass), var(--edge-highlight);
+}
+
+.glass-dark {
+  background-color: rgba(28, 18, 36, 0.68);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow: 0 18px 48px rgba(8, 3, 12, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+/* Subtle film grain */
+.film-grain {
   position: relative;
 }
 
-.paper-grain::after {
+.film-grain::after {
   content: '';
   position: absolute;
   inset: 0;
   pointer-events: none;
   border-radius: inherit;
-  opacity: 0.045;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='paper'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.15' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paper)'/%3E%3C/svg%3E");
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='fg'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23fg)'/%3E%3C/svg%3E");
   z-index: 1;
 }
 
-.dark .paper-grain::after {
-  opacity: 0.06;
+/* Slow-moving aurora animation for dark surfaces */
+@keyframes aurora-drift-a {
+  0%, 100% { transform: translate(0%, 0%) scale(1); }
+  50% { transform: translate(8%, -6%) scale(1.12); }
 }
 
-/* Flat tonal surface — no card shadows */
-.panel-surface {
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: 12px;
+@keyframes aurora-drift-b {
+  0%, 100% { transform: translate(0%, 0%) scale(1.05); }
+  50% { transform: translate(-10%, 7%) scale(0.95); }
+}
+
+.aurora-blob-a {
+  animation: aurora-drift-a 16s ease-in-out infinite;
+}
+
+.aurora-blob-b {
+  animation: aurora-drift-b 20s ease-in-out infinite;
+}
+
+/* Cursor spotlight on key panels */
+.spotlight-panel {
+  position: relative;
+  overflow: hidden;
+}
+
+.spotlight-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: var(--spot-opacity, 0);
+  background: radial-gradient(
+    360px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(255, 154, 98, 0.14),
+    rgba(182, 95, 207, 0.08) 40%,
+    transparent 70%
+  );
+  transition: opacity 220ms ease;
+  z-index: 0;
+}
+
+.spotlight-panel > *:not([aria-hidden="true"]) {
+  position: relative;
+  z-index: 1;
 }
 
 .control-input {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-subtle);
-  border-radius: 6px;
+  border-radius: 10px;
   color: var(--text-primary);
-  transition: border-color 150ms ease, box-shadow 150ms ease;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
 }
 
 .control-input:hover {
@@ -123,29 +195,9 @@
 }
 
 .control-input:focus {
-  border-color: var(--evergreen);
-  box-shadow: 0 0 0 2px rgba(242, 179, 61, 0.35);
+  border-color: #B65FCF;
+  box-shadow: 0 0 0 3px rgba(182, 95, 207, 0.22);
   outline: none;
-}
-
-/* Legacy class alias kept minimal & flat until remaining pages are redesigned */
-.card-surface {
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: 12px;
-}
-
-.glass-surface {
-  background-color: var(--bg-surface-elevated);
-  border-color: var(--border-subtle);
-}
-
-.accent-gradient {
-  background-color: var(--evergreen);
-}
-
-.accent-text {
-  color: var(--evergreen);
 }
 
 .tabular-nums {
@@ -154,8 +206,8 @@
 
 /* Slim scrollbars */
 ::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
@@ -163,43 +215,18 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(101, 118, 112, 0.28);
+  background: rgba(124, 110, 138, 0.30);
   border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(101, 118, 112, 0.45);
+  background: rgba(124, 110, 138, 0.48);
 }
 
-/* Slow editorial mosaic drift for login screen */
-@keyframes mosaic-drift-up {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-20px); }
-}
-
-@keyframes mosaic-drift-down {
-  0%, 100% { transform: translateY(-18px); }
-  50% { transform: translateY(4px); }
-}
-
-.mosaic-col-up {
-  animation: mosaic-drift-up 24s ease-in-out infinite;
-}
-
-.mosaic-col-down {
-  animation: mosaic-drift-down 28s ease-in-out infinite;
-}
-
-/* Celebration confetti (marigold, evergreen, cream, coral) */
+/* Celebration confetti */
 @keyframes confetti-fall {
-  0% {
-    transform: translateY(-20px) rotate(0deg) scale(1);
-    opacity: 1;
-  }
-  100% {
-    transform: translateY(110vh) rotate(480deg) scale(0.85);
-    opacity: 0;
-  }
+  0% { transform: translateY(-20px) rotate(0deg) scale(1); opacity: 1; }
+  100% { transform: translateY(110vh) rotate(500deg) scale(0.85); opacity: 0; }
 }
 
 .confetti-piece {
@@ -210,10 +237,9 @@
   animation: confetti-fall var(--dur, 2.2s) cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
 }
 
-/* Respect reduced motion */
 @media (prefers-reduced-motion: reduce) {
-  .mosaic-col-up,
-  .mosaic-col-down {
+  .aurora-blob-a,
+  .aurora-blob-b {
     animation: none !important;
   }
   *, *::before, *::after {

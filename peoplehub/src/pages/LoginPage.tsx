@@ -1,19 +1,10 @@
-import React, { useMemo, useState } from 'react';
-import { motion } from 'framer-motion';
-import { ArrowRight, Lock, Mail, Moon, Sun } from 'lucide-react';
+import React, { useState } from 'react';
+import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
+import { ArrowRight, CheckCircle2, Clock, Lock, Mail, MessageSquare, Moon, Sun } from 'lucide-react';
 import { DEMO_EMPLOYEE_ID, DEMO_HR_ID, useAppStore } from '../store/AppStore';
 import { Role } from '../types';
 import { Avatar, Button, Input } from '../components/ui/Primitives';
-import { cn, getInitials } from '../utils/helpers';
-
-// Soft portrait tile tones tuned to sit calmly on evergreen #123C35
-const TILE_TONES = [
-  { bg: '#1B5047', ring: 'rgba(242,179,61,0.22)' },
-  { bg: '#235A4E', ring: 'rgba(233,240,236,0.14)' },
-  { bg: '#2D4F47', ring: 'rgba(242,179,61,0.16)' },
-  { bg: '#18443C', ring: 'rgba(233,240,236,0.16)' },
-  { bg: '#3B5C53', ring: 'rgba(242,179,61,0.20)' },
-];
+import { cn } from '../utils/helpers';
 
 export const LoginPage: React.FC = () => {
   const { login, theme, toggleTheme, employees } = useAppStore();
@@ -21,24 +12,37 @@ export const LoginPage: React.FC = () => {
   const [email, setEmail] = useState('maya.patel@peoplehub.io');
   const [password, setPassword] = useState('peoplehub2026');
   const [error, setError] = useState('');
+  const [expanding, setExpanding] = useState(false);
 
   const hrUser = employees.find((e) => e.id === DEMO_HR_ID);
   const empUser = employees.find((e) => e.id === DEMO_EMPLOYEE_ID);
 
-  // Build 3 calm columns of portrait tiles for the mosaic
-  const mosaicCols = useMemo(() => {
-    const sample = employees.slice(0, 12);
-    return [
-      sample.slice(0, 4),
-      sample.slice(4, 8),
-      sample.slice(8, 12),
-    ];
-  }, [employees]);
+  // Mouse parallax motion values
+  const mx = useMotionValue(0);
+  const my = useMotionValue(0);
+  const smx = useSpring(mx, { stiffness: 120, damping: 20 });
+  const smy = useSpring(my, { stiffness: 120, damping: 20 });
+  const card1X = useTransform(smx, [-0.5, 0.5], [-18, 18]);
+  const card1Y = useTransform(smy, [-0.5, 0.5], [-14, 14]);
+  const card2X = useTransform(smx, [-0.5, 0.5], [22, -22]);
+  const card2Y = useTransform(smy, [-0.5, 0.5], [-16, 16]);
+  const card3X = useTransform(smx, [-0.5, 0.5], [-14, 14]);
+  const card3Y = useTransform(smy, [-0.5, 0.5], [18, -18]);
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    mx.set(e.clientX / window.innerWidth - 0.5);
+    my.set(e.clientY / window.innerHeight - 0.5);
+  };
 
   const handleRoleSwitch = (nextRole: Role) => {
     setSelectedRole(nextRole);
     setEmail(nextRole === 'hr' ? 'maya.patel@peoplehub.io' : 'aarav.sharma@peoplehub.io');
     setError('');
+  };
+
+  const triggerLogin = (role: Role, id?: string) => {
+    setExpanding(true);
+    window.setTimeout(() => login(role, id), 240);
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -51,231 +55,249 @@ export const LoginPage: React.FC = () => {
       setError('Password must be at least 4 characters.');
       return;
     }
-    login(selectedRole, selectedRole === 'hr' ? DEMO_HR_ID : DEMO_EMPLOYEE_ID);
+    triggerLogin(selectedRole, selectedRole === 'hr' ? DEMO_HR_ID : DEMO_EMPLOYEE_ID);
   };
 
-  return (
-    <div className="min-h-screen w-full grid grid-cols-1 lg:grid-cols-12 bg-surface paper-grain overflow-x-hidden">
-      {/* Left Evergreen Portrait Mosaic Panel */}
-      <section className="relative z-10 lg:col-span-7 bg-evergreen-fixed text-[#F1F4F2] flex flex-col justify-between overflow-hidden px-6 py-8 sm:px-10 lg:px-14 lg:py-12 min-h-[300px] lg:min-h-screen">
-        {/* Top brand mark */}
-        <div className="relative z-20 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-control bg-marigold text-[#15211E] font-display text-sm font-extrabold">
-              P
-            </div>
-            <span className="font-display text-lg font-bold tracking-tight">PeopleHub</span>
-          </div>
+  const isHr = selectedRole === 'hr';
 
-          <button
-            onClick={toggleTheme}
-            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-            className="lg:hidden rounded-control border border-white/15 p-2 text-[#D8E4DF] hover:bg-white/10 transition-colors"
-          >
-            {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-          </button>
+  return (
+    <motion.div
+      onMouseMove={handleMouseMove}
+      animate={expanding ? { scale: 1.04, opacity: 0 } : { scale: 1, opacity: 1 }}
+      transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+      className="relative min-h-screen w-full bg-plum-deep text-[#F7F3FA] film-grain overflow-hidden flex flex-col justify-between p-5 sm:p-8"
+    >
+      {/* Animated Aurora Layer — color shifts between HR (orchid + apricot) and Employee (mint + apricot) */}
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
+        <div
+          className="aurora-blob-a absolute -top-[18%] -left-[10%] h-[62vw] w-[62vw] max-h-[680px] max-w-[680px] rounded-full blur-[110px] transition-colors duration-700"
+          style={{
+            background: isHr
+              ? 'radial-gradient(circle, rgba(182,95,207,0.42) 0%, rgba(182,95,207,0.06) 65%, transparent 100%)'
+              : 'radial-gradient(circle, rgba(53,181,138,0.36) 0%, rgba(53,181,138,0.06) 65%, transparent 100%)',
+          }}
+        />
+        <div
+          className="aurora-blob-b absolute -bottom-[20%] -right-[10%] h-[58vw] w-[58vw] max-h-[640px] max-w-[640px] rounded-full blur-[120px] transition-colors duration-700"
+          style={{
+            background: isHr
+              ? 'radial-gradient(circle, rgba(255,154,98,0.34) 0%, rgba(255,154,98,0.05) 65%, transparent 100%)'
+              : 'radial-gradient(circle, rgba(182,95,207,0.28) 0%, rgba(255,154,98,0.08) 65%, transparent 100%)',
+          }}
+        />
+        <div
+          className="absolute top-[38%] left-[44%] h-[360px] w-[360px] rounded-full blur-[100px] opacity-40 transition-colors duration-700"
+          style={{ background: isHr ? 'rgba(53,181,138,0.20)' : 'rgba(255,154,98,0.24)' }}
+        />
+      </div>
+
+      {/* Top minimal bar */}
+      <header className="relative z-20 flex items-center justify-between max-w-6xl w-full mx-auto">
+        <div className="flex items-center gap-2.5">
+          <div className="flex h-9 w-9 items-center justify-center rounded-[12px] bg-gradient-to-br from-apricot to-orchid text-[#1C1224] font-display text-sm font-extrabold shadow-apricot">
+            P
+          </div>
+          <span className="font-display text-lg font-bold tracking-tight text-white">PeopleHub</span>
         </div>
 
-        {/* Slowly Animated Portrait Mosaic (Desktop) */}
-        <div
-          aria-hidden="true"
-          className="hidden lg:grid grid-cols-3 gap-4 absolute inset-x-10 top-24 bottom-36 overflow-hidden pointer-events-none select-none"
-          style={{
-            maskImage: 'linear-gradient(to bottom, transparent 0%, black 14%, black 82%, transparent 100%)',
-            WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, black 14%, black 82%, transparent 100%)',
-          }}
+        <button
+          onClick={toggleTheme}
+          aria-label="Toggle workspace theme"
+          className="inline-flex items-center gap-1.5 rounded-control border border-white/15 bg-white/[0.06] px-3 py-1.5 text-xs font-medium text-[#E5DCEC] hover:bg-white/[0.12] transition-colors"
         >
-          {mosaicCols.map((col, colIdx) => (
-            <div
-              key={colIdx}
-              className={cn(
-                'flex flex-col gap-4',
-                colIdx === 1 ? 'mosaic-col-down pt-8' : 'mosaic-col-up'
-              )}
-            >
-              {col.map((emp, idx) => {
-                const tone = TILE_TONES[(colIdx * 3 + idx) % TILE_TONES.length];
-                const isFeatured = (colIdx === 0 && idx === 1) || (colIdx === 2 && idx === 2);
+          {theme === 'dark' ? <Sun className="h-3.5 w-3.5 text-apricot" /> : <Moon className="h-3.5 w-3.5 text-orchid" />}
+          <span>{theme === 'dark' ? 'Dark' : 'Light'}</span>
+        </button>
+      </header>
+
+      {/* Center Stage: Floating Glass Card + Parallax Preview Cards */}
+      <main className="relative z-20 flex-1 flex items-center justify-center my-6">
+        <div className="relative w-full max-w-5xl flex items-center justify-center">
+          {/* Drifting Preview Card 1: Clock-In (Top Left) */}
+          <motion.div
+            style={{ x: card1X, y: card1Y }}
+            className="hidden lg:block absolute -left-2 top-6 w-60 rounded-panel glass-dark p-4 pointer-events-none select-none"
+          >
+            <div className="flex items-center justify-between">
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-[10px] bg-mint/20 text-mint">
+                <Clock className="h-4 w-4" />
+              </span>
+              <span className="rounded-full bg-mint/15 px-2 py-0.5 text-[10px] font-semibold text-mint">Live</span>
+            </div>
+            <p className="mt-3 text-xs text-[#BFB2CC]">{isHr ? 'Present today' : 'Shift started'}</p>
+            <p className="mt-0.5 font-display text-xl font-bold text-white tabular-nums">
+              {isHr ? '37 / 40' : '08:58 AM'}
+            </p>
+            <div className="mt-2.5 h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
+              <div className="h-full rounded-full bg-mint transition-all duration-500" style={{ width: isHr ? '92%' : '64%' }} />
+            </div>
+          </motion.div>
+
+          {/* Drifting Preview Card 2: Leave Approved (Top Right) */}
+          <motion.div
+            style={{ x: card2X, y: card2Y }}
+            className="hidden lg:block absolute -right-2 top-16 w-64 rounded-panel glass-dark p-4 pointer-events-none select-none"
+          >
+            <div className="flex items-center gap-2.5">
+              <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-apricot/20 text-apricot">
+                <CheckCircle2 className="h-4 w-4" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-white truncate">
+                  {isHr ? '4 approvals waiting' : 'Leave approved'}
+                </p>
+                <p className="text-[11px] text-[#BFB2CC] truncate">
+                  {isHr ? 'Review in your inbox' : 'Dec 28 – Dec 30 · 3 days'}
+                </p>
+              </div>
+            </div>
+          </motion.div>
+
+          {/* Drifting Preview Card 3: New Message (Bottom Right) */}
+          <motion.div
+            style={{ x: card3X, y: card3Y }}
+            className="hidden lg:block absolute left-6 bottom-6 w-64 rounded-panel glass-dark p-4 pointer-events-none select-none"
+          >
+            <div className="flex items-start gap-2.5">
+              <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-orchid/25 text-[#E5B4F4]">
+                <MessageSquare className="h-4 w-4" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-white truncate">
+                  {isHr ? '#announcements' : 'Maya Patel'}
+                </p>
+                <p className="text-[11px] text-[#BFB2CC] line-clamp-2 mt-0.5">
+                  {isHr ? 'Year-end recharge day scheduled for Dec 31.' : 'Have a wonderful holiday break, Aarav!'}
+                </p>
+              </div>
+            </div>
+          </motion.div>
+
+          {/* Main Floating Glass Sign-In Card */}
+          <motion.div
+            initial={{ opacity: 0, y: 18, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+            className="relative z-10 w-full max-w-[430px] rounded-[24px] glass-dark p-6 sm:p-8 space-y-6"
+          >
+            <div className="text-center space-y-1.5">
+              <h1 className="font-display text-2xl sm:text-[26px] font-bold tracking-tight text-white">
+                {isHr ? 'Welcome back, leader' : 'Welcome to your day'}
+              </h1>
+              <p className="text-xs sm:text-sm text-[#BFB2CC]">
+                {isHr ? 'Sign in to run your people workspace.' : 'Clock in, check leave, and catch up with your team.'}
+              </p>
+            </div>
+
+            {/* Role Toggle */}
+            <div className="grid grid-cols-2 gap-1 rounded-control bg-white/[0.06] p-1 border border-white/10">
+              {(
+                [
+                  { id: 'hr', label: 'HR Admin' },
+                  { id: 'employee', label: 'Employee' },
+                ] as const
+              ).map((r) => {
+                const active = selectedRole === r.id;
                 return (
-                  <div
-                    key={emp.id}
-                    style={{
-                      backgroundColor: tone.bg,
-                      borderColor: isFeatured ? '#F2B33D' : tone.ring,
-                    }}
-                    className="rounded-panel border p-4 flex flex-col justify-between min-h-[146px]"
+                  <button
+                    key={r.id}
+                    type="button"
+                    onClick={() => handleRoleSwitch(r.id)}
+                    className={cn(
+                      'relative rounded-[7px] py-2 text-xs font-semibold transition-colors',
+                      active ? 'text-[#1C1224]' : 'text-[#C8BBD4] hover:text-white'
+                    )}
                   >
-                    <div className="flex items-start justify-between">
-                      <span
-                        style={{ backgroundColor: isFeatured ? '#F2B33D' : emp.avatarColor }}
+                    {active && (
+                      <motion.span
+                        layoutId="login-role-glow"
+                        transition={{ type: 'spring', stiffness: 460, damping: 36 }}
                         className={cn(
-                          'flex h-12 w-12 items-center justify-center rounded-full font-display text-base font-bold',
-                          isFeatured ? 'text-[#15211E]' : 'text-[#F4F7F5]'
-                        )}
-                      >
-                        {getInitials(emp.firstName, emp.lastName)}
-                      </span>
-                      <span
-                        className={cn(
-                          'h-2 w-2 rounded-full mt-1',
-                          emp.onlineStatus === 'online' ? 'bg-[#6CC4A8]' : 'bg-white/25'
+                          'absolute inset-0 rounded-[7px]',
+                          r.id === 'hr' ? 'bg-apricot' : 'bg-mint'
                         )}
                       />
-                    </div>
-                    <div className="mt-4">
-                      <p className="font-display text-sm font-semibold text-[#F4F7F5] leading-snug truncate">
-                        {emp.firstName} {emp.lastName}
-                      </p>
-                      <p className="text-xs text-[#A9C0B8] truncate">{emp.roleTitle}</p>
-                    </div>
-                  </div>
+                    )}
+                    <span className="relative z-10">{r.label}</span>
+                  </button>
                 );
               })}
             </div>
-          ))}
-        </div>
 
-        {/* Compact Portrait Row (Mobile) */}
-        <div className="lg:hidden relative z-20 my-6 flex items-center -space-x-2">
-          {employees.slice(0, 7).map((emp, idx) => (
-            <span
-              key={emp.id}
-              style={{ backgroundColor: idx === 2 ? '#F2B33D' : emp.avatarColor }}
-              className={cn(
-                'flex h-10 w-10 items-center justify-center rounded-full border-2 border-evergreen-fixed font-display text-xs font-bold',
-                idx === 2 ? 'text-[#15211E]' : 'text-white'
-              )}
-            >
-              {getInitials(emp.firstName, emp.lastName)}
-            </span>
-          ))}
-        </div>
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <Input
+                dark
+                label="Work email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@peoplehub.io"
+                leftIcon={<Mail className="h-4 w-4" />}
+                autoComplete="email"
+              />
+              <Input
+                dark
+                label="Password"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter password"
+                leftIcon={<Lock className="h-4 w-4" />}
+                error={error}
+                autoComplete="current-password"
+              />
+              <Button
+                type="submit"
+                size="lg"
+                className={cn(
+                  'w-full',
+                  !isHr && 'bg-mint text-[#0F241D] hover:bg-mint-hover shadow-none'
+                )}
+              >
+                Enter {isHr ? 'HR portal' : 'Employee portal'}
+                <ArrowRight className="h-4 w-4" />
+              </Button>
+            </form>
 
-        {/* One short headline */}
-        <div className="relative z-20 max-w-md">
-          <h1 className="font-display text-3xl sm:text-4xl lg:text-[44px] font-bold tracking-tight leading-[1.08] text-[#F4F7F5]">
-            A calmer way to run your office.
-          </h1>
-        </div>
-      </section>
-
-      {/* Right Clean Sign-In Panel */}
-      <section className="relative z-10 lg:col-span-5 bg-surface flex flex-col justify-between px-6 py-8 sm:px-10 lg:px-14 lg:py-10">
-        <div className="hidden lg:flex justify-end">
-          <button
-            onClick={toggleTheme}
-            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-            className="inline-flex items-center gap-1.5 rounded-control border border-line px-2.5 py-1.5 text-xs font-medium text-ink-secondary hover:bg-surface-muted hover:text-ink transition-colors"
-          >
-            {theme === 'dark' ? <Sun className="h-3.5 w-3.5 text-marigold" /> : <Moon className="h-3.5 w-3.5 text-evergreen" />}
-            {theme === 'dark' ? 'Light' : 'Dark'}
-          </button>
-        </div>
-
-        <div className="w-full max-w-sm mx-auto my-auto py-4 lg:py-0 space-y-6">
-          <div>
-            <h2 className="font-display text-2xl font-bold text-ink">Sign in</h2>
-            <p className="mt-1 text-sm text-ink-secondary">Select your portal to continue.</p>
-          </div>
-
-          {/* Role Toggle */}
-          <div className="grid grid-cols-2 gap-1 rounded-control bg-surface-muted p-1 border border-line">
-            {(
-              [
-                { id: 'hr', label: 'HR Admin' },
-                { id: 'employee', label: 'Employee' },
-              ] as const
-            ).map((r) => {
-              const active = selectedRole === r.id;
-              return (
-                <button
-                  key={r.id}
-                  type="button"
-                  onClick={() => handleRoleSwitch(r.id)}
-                  className={cn(
-                    'relative rounded-[4px] py-2 text-xs font-semibold transition-colors',
-                    active ? 'text-ink' : 'text-ink-muted hover:text-ink'
-                  )}
-                >
-                  {active && (
-                    <motion.span
-                      layoutId="login-role-active"
-                      transition={{ type: 'spring', stiffness: 460, damping: 36 }}
-                      className="absolute inset-0 rounded-[4px] bg-surface border border-line"
-                    />
-                  )}
-                  <span className="relative z-10">{r.label}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <Input
-              label="Work email"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@peoplehub.io"
-              leftIcon={<Mail className="h-4 w-4" />}
-              autoComplete="email"
-            />
-
-            <Input
-              label="Password"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Enter password"
-              leftIcon={<Lock className="h-4 w-4" />}
-              error={error}
-              autoComplete="current-password"
-            />
-
-            <Button type="submit" variant="primary" size="lg" className="w-full">
-              Continue to {selectedRole === 'hr' ? 'HR Admin' : 'Employee'}
-              <ArrowRight className="h-4 w-4" />
-            </Button>
-          </form>
-
-          {/* One-click Demo Accounts */}
-          <div className="pt-5 border-t border-line space-y-2.5">
-            <p className="text-xs font-medium text-ink-muted">Demo accounts</p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              {hrUser && (
-                <button
-                  type="button"
-                  onClick={() => login('hr', hrUser.id)}
-                  className="flex items-center gap-2.5 rounded-control border border-line bg-canvas/60 px-3 py-2.5 text-left hover:border-evergreen hover:bg-evergreen-soft/50 transition-colors"
-                >
-                  <Avatar firstName={hrUser.firstName} lastName={hrUser.lastName} color={hrUser.avatarColor} size="sm" />
-                  <div className="min-w-0">
-                    <div className="truncate text-xs font-semibold text-ink">{hrUser.firstName} {hrUser.lastName}</div>
-                    <div className="truncate text-[11px] text-ink-muted">HR Admin</div>
-                  </div>
-                </button>
-              )}
-              {empUser && (
-                <button
-                  type="button"
-                  onClick={() => login('employee', empUser.id)}
-                  className="flex items-center gap-2.5 rounded-control border border-line bg-canvas/60 px-3 py-2.5 text-left hover:border-evergreen hover:bg-evergreen-soft/50 transition-colors"
-                >
-                  <Avatar firstName={empUser.firstName} lastName={empUser.lastName} color={empUser.avatarColor} size="sm" />
-                  <div className="min-w-0">
-                    <div className="truncate text-xs font-semibold text-ink">{empUser.firstName} {empUser.lastName}</div>
-                    <div className="truncate text-[11px] text-ink-muted">Employee</div>
-                  </div>
-                </button>
-              )}
+            {/* Quick demo accounts */}
+            <div className="pt-4 border-t border-white/10 space-y-2.5">
+              <p className="text-[11px] font-medium text-[#A695B8] text-center">One-click demo access</p>
+              <div className="grid grid-cols-2 gap-2.5">
+                {hrUser && (
+                  <button
+                    type="button"
+                    onClick={() => triggerLogin('hr', hrUser.id)}
+                    className="flex items-center gap-2 rounded-control border border-white/12 bg-white/[0.05] px-2.5 py-2 text-left hover:border-apricot/60 hover:bg-white/[0.09] transition-colors"
+                  >
+                    <Avatar firstName={hrUser.firstName} lastName={hrUser.lastName} color={hrUser.avatarColor} size="sm" />
+                    <div className="min-w-0">
+                      <div className="truncate text-xs font-semibold text-white">{hrUser.firstName}</div>
+                      <div className="truncate text-[10px] text-apricot">HR Admin</div>
+                    </div>
+                  </button>
+                )}
+                {empUser && (
+                  <button
+                    type="button"
+                    onClick={() => triggerLogin('employee', empUser.id)}
+                    className="flex items-center gap-2 rounded-control border border-white/12 bg-white/[0.05] px-2.5 py-2 text-left hover:border-mint/60 hover:bg-white/[0.09] transition-colors"
+                  >
+                    <Avatar firstName={empUser.firstName} lastName={empUser.lastName} color={empUser.avatarColor} size="sm" />
+                    <div className="min-w-0">
+                      <div className="truncate text-xs font-semibold text-white">{empUser.firstName}</div>
+                      <div className="truncate text-[10px] text-mint">Employee</div>
+                    </div>
+                  </button>
+                )}
+              </div>
             </div>
-          </div>
+          </motion.div>
         </div>
+      </main>
 
-        <p className="text-xs text-ink-muted text-center lg:text-left">
-          All sample records stay locally in your browser.
-        </p>
-      </section>
-    </div>
+      <footer className="relative z-20 text-center text-[11px] text-[#9D8BAE]">
+        PeopleHub demo workspace · Stored locally in your browser
+      </footer>
+    </motion.div>
   );
 };

@@ -60,9 +60,17 @@ export const ChatPage: React.FC = () => {
   const endRef = useRef<HTMLDivElement>(null);
 
   const publicChannels = channels.filter((c) => c.type === 'channel');
-  const dmChannels = channels.filter(
-    (c) => c.type === 'dm' && c.memberIds.some((id) => id !== currentUserId)
-  );
+  const dmChannels = useMemo(() => {
+    const seenPartners = new Set<string>();
+    return channels.filter((c) => {
+      if (c.type !== 'dm') return false;
+      if (!c.memberIds.includes(currentUserId)) return false;
+      const otherId = c.memberIds.find((id) => id !== currentUserId);
+      if (!otherId || seenPartners.has(otherId)) return false;
+      seenPartners.add(otherId);
+      return true;
+    });
+  }, [channels, currentUserId]);
 
   const resolveDmPartner = (ch: ChatChannel) => {
     const otherId = ch.memberIds.find((id) => id !== currentUserId);

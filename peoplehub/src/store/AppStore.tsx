@@ -204,7 +204,7 @@ interface AppStoreContextValue extends AppStoreState {
   createDirectMessage: (targetEmployeeId: string) => string;
 }
 
-const STORAGE_KEY = 'peoplehub_store_v2';
+const STORAGE_KEY = 'peoplehub_store_v3';
 
 function createInitialState(): Omit<AppStoreState, 'toasts' | 'commandOpen' | 'typingChannelId' | 'typingUserName' | 'celebrationTrigger' | 'celebrationMessage'> {
   return {

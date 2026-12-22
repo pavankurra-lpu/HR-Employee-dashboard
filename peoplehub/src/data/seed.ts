@@ -33,7 +33,7 @@ export const DEPARTMENTS: Department[] = [
   {
     id: 'engineering',
     name: 'Engineering',
-    color: '#123C35',
+    color: '#B65FCF',
     leadId: 'emp-02',
     budget: 2450000,
     description: 'Platform architecture, web & mobile applications, infrastructure, and QA.',
@@ -41,7 +41,7 @@ export const DEPARTMENTS: Department[] = [
   {
     id: 'product',
     name: 'Product',
-    color: '#2D6A5B',
+    color: '#FF9A62',
     leadId: 'emp-03',
     budget: 980000,
     description: 'Product strategy, roadmap execution, discovery, and analytics.',
@@ -49,7 +49,7 @@ export const DEPARTMENTS: Department[] = [
   {
     id: 'design',
     name: 'Design',
-    color: '#F2B33D',
+    color: '#35B58A',
     leadId: 'emp-04',
     budget: 760000,
     description: 'Brand identity, design systems, UX research, and interface craft.',
@@ -57,7 +57,7 @@ export const DEPARTMENTS: Department[] = [
   {
     id: 'marketing',
     name: 'Marketing',
-    color: '#8FA89B',
+    color: '#E07A9F',
     leadId: 'emp-05',
     budget: 820000,
     description: 'Growth campaigns, content, developer relations, and events.',
@@ -65,7 +65,7 @@ export const DEPARTMENTS: Department[] = [
   {
     id: 'sales',
     name: 'Sales',
-    color: '#52796F',
+    color: '#7E5A9B',
     leadId: 'emp-06',
     budget: 1320000,
     description: 'Enterprise accounts, solutions engineering, and customer expansion.',
@@ -73,7 +73,7 @@ export const DEPARTMENTS: Department[] = [
   {
     id: 'people',
     name: 'People & Ops',
-    color: '#B88428',
+    color: '#D98C5F',
     leadId: 'emp-01',
     budget: 640000,
     description: 'Talent acquisition, people operations, total rewards, and culture.',
@@ -81,10 +81,10 @@ export const DEPARTMENTS: Department[] = [
 ];
 
 export const SHIFTS: Shift[] = [
-  { id: 'sh-day', name: 'Core Day', startTime: '09:00', endTime: '17:30', graceMinutes: 15, color: '#123C35', days: 'Mon – Fri' },
-  { id: 'sh-flex', name: 'Flex Morning', startTime: '08:00', endTime: '16:30', graceMinutes: 20, color: '#2D6A5B', days: 'Mon – Fri' },
-  { id: 'sh-late', name: 'Americas Overlap', startTime: '11:00', endTime: '19:30', graceMinutes: 15, color: '#B88428', days: 'Mon – Fri' },
-  { id: 'sh-hybrid', name: 'Support Rotation', startTime: '10:00', endTime: '18:30', graceMinutes: 10, color: '#52796F', days: 'Tue – Sat' },
+  { id: 'sh-day', name: 'Core Day', startTime: '09:00', endTime: '17:30', graceMinutes: 15, color: '#B65FCF', days: 'Mon – Fri' },
+  { id: 'sh-flex', name: 'Flex Morning', startTime: '08:00', endTime: '16:30', graceMinutes: 20, color: '#35B58A', days: 'Mon – Fri' },
+  { id: 'sh-late', name: 'Americas Overlap', startTime: '11:00', endTime: '19:30', graceMinutes: 15, color: '#FF9A62', days: 'Mon – Fri' },
+  { id: 'sh-hybrid', name: 'Support Rotation', startTime: '10:00', endTime: '18:30', graceMinutes: 10, color: '#E07A9F', days: 'Tue – Sat' },
 ];
 
 export const HOLIDAYS: Holiday[] = [
@@ -99,8 +99,8 @@ export const HOLIDAYS: Holiday[] = [
 ];
 
 const AVATAR_COLORS = [
-  '#1E4E45', '#2E6A5B', '#8A6320', '#5E6E66', '#9B4A3B',
-  '#3A5A52', '#6C5B3E', '#254C44', '#74634F', '#3F6E61',
+  '#8B3FA3', '#D46E42', '#268C6B', '#5E3878', '#A84A6E',
+  '#4B3160', '#B55B7E', '#3A7D6A', '#9A54A8', '#C46A4A',
 ];
 
 const RAW_EMPLOYEES: Array<{
@@ -249,6 +249,10 @@ export const ATTENDANCE_RECORDS: AttendanceRecord[] = (() => {
           hoursWorked: 0,
           note: 'Approved leave',
         });
+        return;
+      }
+      // Keep demo accounts synced with activeClock (initially null -> not clocked in yet today)
+      if (date === TODAY && (emp.id === 'emp-01' || emp.id === 'emp-07')) {
         return;
       }
       const seed = (dIdx * 13 + eIdx * 7) % 29;
@@ -597,10 +601,11 @@ export const CHAT_CHANNELS: ChatChannel[] = [
   { id: 'ch-marketing', name: 'marketing', type: 'channel', department: 'marketing', description: 'Campaigns, content calendar, and event prep.', memberIds: EMPLOYEES.filter((e) => e.department === 'marketing' || e.portalRole === 'hr').map((e) => e.id), unreadCount: 0, pinnedMessageIds: [] },
   { id: 'ch-sales', name: 'sales', type: 'channel', department: 'sales', description: 'Enterprise deals, wins, and playbooks.', memberIds: EMPLOYEES.filter((e) => e.department === 'sales' || e.portalRole === 'hr').map((e) => e.id), unreadCount: 0, pinnedMessageIds: [] },
   { id: 'ch-people', name: 'people-ops', type: 'channel', department: 'people', description: 'Hiring coordination, onboarding, and culture.', memberIds: EMPLOYEES.filter((e) => e.department === 'people').map((e) => e.id), unreadCount: 0, pinnedMessageIds: [] },
-  // Direct messages — strictly pairs; UI always resolves the other member's name
-  { id: 'dm-maya-aarav', name: 'Direct Message', type: 'dm', memberIds: ['emp-01', 'emp-07'], unreadCount: 1, pinnedMessageIds: [] },
-  { id: 'dm-marcus', name: 'Marcus Chen', type: 'dm', memberIds: ['emp-01', 'emp-02', 'emp-07'], unreadCount: 0, pinnedMessageIds: [] },
-  { id: 'dm-aria', name: 'Aria Bennett', type: 'dm', memberIds: ['emp-01', 'emp-24', 'emp-07'], unreadCount: 0, pinnedMessageIds: [] },
+  // Direct messages — strictly 2-person pairs (fixes duplicate Maya Patel bug for Employee portal)
+  { id: 'dm-maya-aarav', name: 'Maya & Aarav', type: 'dm', memberIds: ['emp-01', 'emp-07'], unreadCount: 1, pinnedMessageIds: [] },
+  { id: 'dm-marcus-aarav', name: 'Marcus & Aarav', type: 'dm', memberIds: ['emp-02', 'emp-07'], unreadCount: 0, pinnedMessageIds: [] },
+  { id: 'dm-aria-aarav', name: 'Aria & Aarav', type: 'dm', memberIds: ['emp-24', 'emp-07'], unreadCount: 0, pinnedMessageIds: [] },
+  { id: 'dm-maya-marcus', name: 'Maya & Marcus', type: 'dm', memberIds: ['emp-01', 'emp-02'], unreadCount: 0, pinnedMessageIds: [] },
 ];
 
 export const CHAT_MESSAGES: ChatMessage[] = [

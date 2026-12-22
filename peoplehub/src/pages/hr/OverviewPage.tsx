@@ -1,6 +1,8 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
+  Area,
+  AreaChart,
   Bar,
   BarChart,
   CartesianGrid,
@@ -10,7 +12,8 @@ import {
   YAxis,
 } from 'recharts';
 import {
-  ArrowRight,
+  ArrowUpRight,
+  Briefcase,
   Cake,
   CalendarOff,
   Check,
@@ -18,32 +21,14 @@ import {
   LifeBuoy,
   Receipt,
   Sparkles,
+  Users,
+  Wallet,
   X,
 } from 'lucide-react';
 import { useAppStore } from '../../store/AppStore';
-import { WEEKLY_ATTENDANCE_DATA } from '../../data/seed';
-import { Avatar, Badge, Button, CountUp, EmptyState } from '../../components/ui/Primitives';
+import { HIRING_TREND_DATA, WEEKLY_ATTENDANCE_DATA } from '../../data/seed';
+import { Avatar, Badge, Button, CountUp, EmptyState, SpotlightPanel } from '../../components/ui/Primitives';
 import { TODAY, cn, formatCurrency, formatDate } from '../../utils/helpers';
-
-// Ensure chart animation runs only once per session load
-let attendanceChartAnimated = false;
-
-type AttentionFilter = 'all' | 'leave' | 'expense' | 'ticket';
-
-interface AttentionItem {
-  key: string;
-  kind: 'leave' | 'expense' | 'ticket';
-  id: string;
-  employeeId: string;
-  title: string;
-  meta: string;
-  pill: string;
-  pillTone: 'warning' | 'danger' | 'brand';
-  urgent?: boolean;
-  onApprove: () => void;
-  onDecline?: () => void;
-  approveLabel: string;
-}
 
 export const OverviewPage: React.FC = () => {
   const {
@@ -64,17 +49,14 @@ export const OverviewPage: React.FC = () => {
     triggerCelebration,
   } = useAppStore();
 
-  const [filter, setFilter] = useState<AttentionFilter>('all');
-  const [animateChart] = useState(() => !attendanceChartAnimated);
-
-  useEffect(() => {
-    attendanceChartAnimated = true;
-  }, []);
+  const [inboxFilter, setInboxFilter] = useState<'all' | 'leave' | 'expense' | 'ticket'>('all');
 
   const activeEmployees = useMemo(() => employees.filter((e) => e.status !== 'inactive'), [employees]);
   const todayLogs = useMemo(() => attendance.filter((a) => a.date === TODAY), [attendance]);
-  const presentToday = todayLogs.filter((a) => a.status === 'present' || a.status === 'late').length;
+  const presentToday = todayLogs.filter((a) => a.status === 'present').length;
+  const lateToday = todayLogs.filter((a) => a.status === 'late').length;
   const onLeaveCount = activeEmployees.filter((e) => e.status === 'on_leave').length;
+  const attendancePct = Math.round(((presentToday + lateToday) / Math.max(1, activeEmployees.length)) * 100);
   const openPositions = jobs.filter((j) => j.status === 'open').reduce((s, j) => s + j.openings, 0);
   const currentPayroll = payrollRuns[payrollRuns.length - 1];
   const celebrations = employees.filter((e) => e.birthdayToday || e.anniversaryToday);
@@ -82,373 +64,388 @@ export const OverviewPage: React.FC = () => {
   const pendingLeaves = leaveRequests.filter((l) => l.status === 'pending');
   const pendingExpenses = expenses.filter((x) => x.status === 'pending');
   const openTickets = tickets.filter((t) => t.status === 'open' || t.status === 'in_progress');
+  const totalInbox = pendingLeaves.length + pendingExpenses.length + openTickets.length;
 
-  const attentionItems: AttentionItem[] = useMemo(() => {
-    const leaveRows: AttentionItem[] = pendingLeaves.map((req) => ({
-      key: `leave-${req.id}`,
-      kind: 'leave',
-      id: req.id,
-      employeeId: req.employeeId,
-      title: `${req.type[0].toUpperCase() + req.type.slice(1)} leave request · ${req.days} ${req.days === 1 ? 'day' : 'days'}`,
-      meta: `${formatDate(req.startDate, { month: 'short', day: 'numeric' })} – ${formatDate(req.endDate, { month: 'short', day: 'numeric' })} · ${req.reason}`,
-      pill: 'Leave',
-      pillTone: 'warning',
-      onApprove: () => reviewLeaveRequest(req.id, 'approved', 'Approved from overview.'),
-      onDecline: () => reviewLeaveRequest(req.id, 'rejected', 'Declined from overview.'),
-      approveLabel: 'Approve',
-    }));
+  const inboxItems = useMemo(() => {
+    const items: Array<{
+      key: string;
+      kind: 'leave' | 'expense' | 'ticket';
+      employeeId: string;
+      title: string;
+      meta: string;
+      tone: 'apricot' | 'orchid' | 'danger';
+      pill: string;
+      approveLabel: string;
+      onApprove: () => void;
+      onDecline?: () => void;
+    }> = [
+      ...pendingLeaves.map((req) => ({
+        key: `lv-${req.id}`,
+        kind: 'leave' as const,
+        employeeId: req.employeeId,
+        title: `${req.type[0].toUpperCase() + req.type.slice(1)} leave · ${req.days}d`,
+        meta: `${formatDate(req.startDate, { month: 'short', day: 'numeric' })} – ${formatDate(req.endDate, { month: 'short', day: 'numeric' })} · ${req.reason}`,
+        tone: 'apricot' as const,
+        pill: 'Leave',
+        approveLabel: 'Approve',
+        onApprove: () => reviewLeaveRequest(req.id, 'approved', 'Approved via overview inbox.'),
+        onDecline: () => reviewLeaveRequest(req.id, 'rejected', 'Declined via overview inbox.'),
+      })),
+      ...pendingExpenses.map((exp) => ({
+        key: `ex-${exp.id}`,
+        kind: 'expense' as const,
+        employeeId: exp.employeeId,
+        title: `${exp.title} · ${formatCurrency(exp.amount)}`,
+        meta: `${exp.category} · ${exp.receiptName}`,
+        tone: 'orchid' as const,
+        pill: 'Expense',
+        approveLabel: 'Approve',
+        onApprove: () => reviewExpense(exp.id, 'approved', 'Approved for next payroll.'),
+        onDecline: () => reviewExpense(exp.id, 'rejected', 'Please attach itemized receipt.'),
+      })),
+      ...openTickets.map((t) => ({
+        key: `tk-${t.id}`,
+        kind: 'ticket' as const,
+        employeeId: t.employeeId,
+        title: t.subject,
+        meta: `${t.category} · #${t.id}`,
+        tone: t.priority === 'urgent' || t.priority === 'high' ? ('danger' as const) : ('orchid' as const),
+        pill: t.priority === 'urgent' || t.priority === 'high' ? 'Urgent' : 'Ticket',
+        approveLabel: 'Resolve',
+        onApprove: () => updateTicketStatus(t.id, 'resolved'),
+      })),
+    ];
+    return inboxFilter === 'all' ? items : items.filter((i) => i.kind === inboxFilter);
+  }, [pendingLeaves, pendingExpenses, openTickets, inboxFilter, reviewLeaveRequest, reviewExpense, updateTicketStatus]);
 
-    const expenseRows: AttentionItem[] = pendingExpenses.map((exp) => ({
-      key: `expense-${exp.id}`,
-      kind: 'expense',
-      id: exp.id,
-      employeeId: exp.employeeId,
-      title: `${exp.title} · ${formatCurrency(exp.amount)}`,
-      meta: `${exp.category} · ${formatDate(exp.date, { month: 'short', day: 'numeric' })} · ${exp.receiptName}`,
-      pill: 'Expense',
-      pillTone: 'brand',
-      onApprove: () => reviewExpense(exp.id, 'approved', 'Reimbursement approved.'),
-      onDecline: () => reviewExpense(exp.id, 'rejected', 'Please attach an itemized receipt.'),
-      approveLabel: 'Approve',
-    }));
+  // SVG Attendance Ring geometry
+  const ringR = 54;
+  const ringC = 2 * Math.PI * ringR;
+  const presentArc = (presentToday / Math.max(1, activeEmployees.length)) * ringC;
+  const lateArc = (lateToday / Math.max(1, activeEmployees.length)) * ringC;
+  const leaveArc = (onLeaveCount / Math.max(1, activeEmployees.length)) * ringC;
 
-    const ticketRows: AttentionItem[] = openTickets.map((t) => ({
-      key: `ticket-${t.id}`,
-      kind: 'ticket',
-      id: t.id,
-      employeeId: t.employeeId,
-      title: t.subject,
-      meta: `${t.category} · #${t.id} · ${t.description}`,
-      pill: t.priority === 'urgent' || t.priority === 'high' ? 'Urgent ticket' : 'Ticket',
-      pillTone: t.priority === 'urgent' || t.priority === 'high' ? 'danger' : 'brand',
-      urgent: t.priority === 'urgent' || t.priority === 'high',
-      onApprove: () => updateTicketStatus(t.id, 'resolved'),
-      approveLabel: 'Resolve',
-    }));
+  const axisColor = theme === 'dark' ? '#9B8BAB' : '#7C6E8A';
+  const gridColor = theme === 'dark' ? 'rgba(255,255,255,0.08)' : 'rgba(28,18,36,0.08)';
 
-    const all = [...leaveRows, ...expenseRows, ...ticketRows];
-    return filter === 'all' ? all : all.filter((i) => i.kind === filter);
-  }, [pendingLeaves, pendingExpenses, openTickets, filter, reviewLeaveRequest, reviewExpense, updateTicketStatus]);
-
-  const totalPending = pendingLeaves.length + pendingExpenses.length + openTickets.length;
-
-  const deptSplit = useMemo(() => {
-    const total = Math.max(1, activeEmployees.length);
-    return departments
-      .map((d) => {
-        const count = activeEmployees.filter((e) => e.department === d.id).length;
-        return {
-          id: d.id,
-          name: d.name,
-          count,
-          pct: Math.round((count / total) * 100),
-          color: theme === 'dark' && d.color === '#123C35' ? '#3A9481' : d.color,
-        };
-      })
-      .sort((a, b) => b.count - a.count);
-  }, [departments, activeEmployees, theme]);
-
-  // Colors tuned for both light & dark modes
-  const barColors = theme === 'dark'
-    ? { present: '#2F8271', late: '#F2B33D', leave: '#5D7A71', grid: 'rgba(236,241,238,0.08)', tick: '#8DA29B' }
-    : { present: '#123C35', late: '#F2B33D', leave: '#9BB2AA', grid: 'rgba(21,33,30,0.08)', tick: '#5E706A' };
-
-  const kindIcon = (kind: AttentionItem['kind']) => {
-    if (kind === 'leave') return <CalendarOff className="h-3.5 w-3.5" />;
-    if (kind === 'expense') return <Receipt className="h-3.5 w-3.5" />;
-    return <LifeBuoy className="h-3.5 w-3.5" />;
-  };
-
-  const metrics = [
-    { label: 'Headcount', value: activeEmployees.length, note: `${departments.length} departments`, key: 'ov-hc' },
-    { label: 'Present today', value: presentToday, note: `${Math.round((presentToday / Math.max(1, activeEmployees.length)) * 100)}% of team`, key: 'ov-pr' },
-    { label: 'On leave', value: onLeaveCount, note: `${pendingLeaves.length} pending`, key: 'ov-lv' },
-    { label: 'Open roles', value: openPositions, note: `${jobs.filter((j) => j.status === 'open').length} postings`, key: 'ov-op' },
-    { label: 'Monthly payroll', value: currentPayroll?.totalGross ?? 0, prefix: '$', note: currentPayroll?.status === 'processed' ? 'Processed' : 'In review', key: 'ov-pay' },
+  const kpis = [
+    { label: 'Total headcount', value: activeEmployees.length, note: `${departments.length} departments`, icon: Users, tone: 'bg-orchid-soft text-orchid-ink', key: 'hr-hc' },
+    { label: 'Open positions', value: openPositions, note: `${jobs.filter((j) => j.status === 'open').length} active roles`, icon: Briefcase, tone: 'bg-apricot-soft text-apricot-ink', key: 'hr-op' },
+    { label: 'Pending inbox', value: totalInbox, note: `${pendingLeaves.length} leave · ${pendingExpenses.length} exp`, icon: CalendarOff, tone: 'bg-urgent-soft text-urgent-ink', key: 'hr-in' },
+    { label: 'Monthly payroll', value: currentPayroll?.totalGross ?? 0, prefix: '$', note: currentPayroll?.status === 'processed' ? 'Processed' : 'Ready for review', icon: Wallet, tone: 'bg-mint-soft text-mint-ink', key: 'hr-pay' },
   ];
 
+  const kindIcon = (kind: 'leave' | 'expense' | 'ticket') => {
+    if (kind === 'leave') return <CalendarOff className="h-3 w-3" />;
+    if (kind === 'expense') return <Receipt className="h-3 w-3" />;
+    return <LifeBuoy className="h-3 w-3" />;
+  };
+
   return (
-    <div className="space-y-6">
-      {/* Paper-grain Overview Header (only other place with grain besides Login) */}
-      <header className="paper-grain overflow-hidden rounded-panel border border-line bg-surface px-5 py-5 sm:px-6 sm:py-6">
-        <div className="relative z-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="text-xs font-medium text-ink-muted">
+    <div className="space-y-5">
+      {/* 1. Aurora Hero with Today's Attendance Ring */}
+      <SpotlightPanel dark className="rounded-[24px] bg-plum text-[#F7F3FA] film-grain border border-white/10 shadow-glass p-5 sm:p-7">
+        {/* Ambient aurora glow */}
+        <div aria-hidden="true" className="pointer-events-none absolute -top-24 -right-12 h-72 w-72 rounded-full bg-orchid/35 blur-[90px] aurora-blob-a" />
+        <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 left-12 h-64 w-64 rounded-full bg-apricot/25 blur-[90px] aurora-blob-b" />
+
+        <div className="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+          <div className="space-y-3 max-w-xl">
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.07] px-3 py-1 text-xs font-medium text-[#E8DFEF]">
+              <span className="h-1.5 w-1.5 rounded-full bg-mint" />
               {formatDate(TODAY, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}
-            </p>
-            <h1 className="mt-1 font-display text-2xl sm:text-[30px] font-bold tracking-tight text-ink leading-tight">
+            </span>
+            <h1 className="font-display text-3xl sm:text-[36px] font-bold tracking-tight leading-[1.08] text-white">
               Good evening, Maya
             </h1>
+            <p className="text-sm text-[#CFC3DA] leading-relaxed">
+              {totalInbox} items are waiting for review across leave, expenses, and helpdesk. December payroll is ready to verify.
+            </p>
+            <div className="flex flex-wrap gap-2.5 pt-1">
+              <Button variant="primary" onClick={() => setActiveRoute('payroll')}>
+                Review payroll
+                <ArrowUpRight className="h-4 w-4" />
+              </Button>
+              <button
+                onClick={() => setActiveRoute('employees')}
+                className="inline-flex items-center gap-2 rounded-control border border-white/18 bg-white/[0.07] px-4 py-2 text-sm font-semibold text-white hover:bg-white/[0.13] transition-colors"
+              >
+                Directory
+              </button>
+            </div>
           </div>
-          <div className="flex items-center gap-2 flex-wrap">
-            <Button variant="secondary" onClick={() => setActiveRoute('payroll')}>
-              Review payroll
-            </Button>
-            <Button variant="primary" onClick={() => setActiveRoute('employees')}>
-              Open directory
-              <ArrowRight className="h-4 w-4" />
-            </Button>
+
+          {/* Animated Attendance Ring Card */}
+          <div className="flex items-center gap-5 rounded-[20px] border border-white/12 bg-white/[0.06] backdrop-blur-md p-4 sm:p-5 shrink-0 self-start lg:self-auto">
+            <div className="relative h-32 w-32 shrink-0">
+              <svg viewBox="0 0 128 128" className="h-full w-full -rotate-90">
+                <circle cx="64" cy="64" r={ringR} stroke="rgba(255,255,255,0.10)" strokeWidth="11" fill="none" />
+                <motion.circle
+                  cx="64" cy="64" r={ringR} stroke="#35B58A" strokeWidth="11" strokeLinecap="round" fill="none"
+                  strokeDasharray={`${presentArc} ${ringC}`}
+                  initial={{ strokeDashoffset: ringC }}
+                  animate={{ strokeDashoffset: 0 }}
+                  transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+                />
+                <motion.circle
+                  cx="64" cy="64" r={ringR} stroke="#FF9A62" strokeWidth="11" strokeLinecap="round" fill="none"
+                  strokeDasharray={`${lateArc} ${ringC}`}
+                  strokeDashoffset={-presentArc}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 0.35, duration: 0.4 }}
+                />
+                <motion.circle
+                  cx="64" cy="64" r={ringR} stroke="#B65FCF" strokeWidth="11" strokeLinecap="round" fill="none"
+                  strokeDasharray={`${leaveArc} ${ringC}`}
+                  strokeDashoffset={-(presentArc + lateArc)}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 0.5, duration: 0.4 }}
+                />
+              </svg>
+              <div className="absolute inset-0 flex flex-col items-center justify-center">
+                <span className="font-display text-2xl font-bold text-white tabular-nums">
+                  <CountUp value={attendancePct} suffix="%" onceKey="ov-att-ring" />
+                </span>
+                <span className="text-[10px] text-[#BFB2CC]">present</span>
+              </div>
+            </div>
+
+            <div className="space-y-2 text-xs min-w-[110px]">
+              <p className="font-display text-xs font-semibold text-white">Today’s pulse</p>
+              <div className="flex items-center justify-between gap-3">
+                <span className="flex items-center gap-1.5 text-[#D5C9DF]"><span className="h-2 w-2 rounded-full bg-mint" /> On time</span>
+                <span className="font-bold text-white tabular-nums">{presentToday}</span>
+              </div>
+              <div className="flex items-center justify-between gap-3">
+                <span className="flex items-center gap-1.5 text-[#D5C9DF]"><span className="h-2 w-2 rounded-full bg-apricot" /> Late</span>
+                <span className="font-bold text-white tabular-nums">{lateToday}</span>
+              </div>
+              <div className="flex items-center justify-between gap-3">
+                <span className="flex items-center gap-1.5 text-[#D5C9DF]"><span className="h-2 w-2 rounded-full bg-orchid" /> Leave</span>
+                <span className="font-bold text-white tabular-nums">{onLeaveCount}</span>
+              </div>
+            </div>
           </div>
         </div>
-      </header>
+      </SpotlightPanel>
 
-      {/* 1. Needs your attention — Action first */}
-      <section className="panel-surface overflow-hidden">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-line px-5 py-4">
-          <div className="flex items-center gap-2.5 flex-wrap">
-            <h2 className="font-display text-base sm:text-lg font-bold text-ink">Needs your attention</h2>
-            <Badge tone={totalPending > 0 ? 'warning' : 'success'} dot>
-              {totalPending} open
-            </Badge>
-          </div>
+      {/* 2. Key Numbers Strip */}
+      <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        {kpis.map((k) => {
+          const Icon = k.icon;
+          return (
+            <SpotlightPanel key={k.label} className="panel-surface p-5">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <p className="text-xs font-semibold text-ink-muted">{k.label}</p>
+                  <p className="mt-1.5 font-display text-3xl font-bold text-ink tracking-tight">
+                    <CountUp value={k.value} prefix={k.prefix} onceKey={k.key} />
+                  </p>
+                  <p className="mt-1 text-xs text-ink-secondary">{k.note}</p>
+                </div>
+                <span className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-control', k.tone)}>
+                  <Icon className="h-4.5 w-4.5" />
+                </span>
+              </div>
+            </SpotlightPanel>
+          );
+        })}
+      </section>
 
-          <div className="flex items-center gap-1 overflow-x-auto max-w-full">
-            {(
-              [
-                { id: 'all', label: 'All', count: totalPending },
-                { id: 'leave', label: 'Leave', count: pendingLeaves.length },
-                { id: 'expense', label: 'Expenses', count: pendingExpenses.length },
-                { id: 'ticket', label: 'Tickets', count: openTickets.length },
-              ] as const
-            ).map((f) => {
-              const active = filter === f.id;
-              return (
+      {/* 3. Approval Inbox + Celebrations / Department Split */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <section className="lg:col-span-8 panel-surface overflow-hidden">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-line px-5 py-4">
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <h2 className="font-display text-lg font-bold text-ink">Approval inbox</h2>
+              <Badge tone={totalInbox > 0 ? 'apricot' : 'success'} dot>{totalInbox} open</Badge>
+            </div>
+            <div className="flex items-center gap-1 overflow-x-auto max-w-full">
+              {(
+                [
+                  { id: 'all', label: 'All', count: totalInbox },
+                  { id: 'leave', label: 'Leave', count: pendingLeaves.length },
+                  { id: 'expense', label: 'Expenses', count: pendingExpenses.length },
+                  { id: 'ticket', label: 'Tickets', count: openTickets.length },
+                ] as const
+              ).map((f) => (
                 <button
                   key={f.id}
-                  onClick={() => setFilter(f.id)}
+                  onClick={() => setInboxFilter(f.id)}
                   className={cn(
-                    'inline-flex items-center gap-1.5 rounded-control px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors',
-                    active
-                      ? 'bg-evergreen text-[#F4F7F5]'
-                      : 'text-ink-secondary hover:bg-surface-muted hover:text-ink'
+                    'inline-flex items-center gap-1.5 rounded-[8px] px-2.5 py-1 text-xs font-semibold whitespace-nowrap transition-colors',
+                    inboxFilter === f.id ? 'bg-plum text-white dark:bg-orchid' : 'text-ink-secondary hover:bg-surface-muted'
                   )}
                 >
-                  <span>{f.label}</span>
-                  <span className={cn('tabular-nums text-[11px]', active ? 'text-marigold font-semibold' : 'text-ink-muted')}>
-                    {f.count}
-                  </span>
+                  {f.label} <span className="tabular-nums opacity-75">{f.count}</span>
                 </button>
-              );
-            })}
+              ))}
+            </div>
           </div>
-        </div>
 
-        <div className="divide-y divide-line overflow-hidden">
-          <AnimatePresence initial={false}>
-            {attentionItems.length === 0 ? (
-              <motion.div
-                key="all-clear"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                className="p-6"
-              >
-                <EmptyState
-                  icon={<CheckCircle2 className="h-5 w-5" />}
-                  title="Nothing waiting on you"
-                  description="All items in this view have been handled. Use Undo in the notification bar if you need to reverse a decision."
-                />
-              </motion.div>
-            ) : (
-              attentionItems.map((item) => {
-                const emp = getEmployee(item.employeeId);
-                return (
-                  <motion.div
-                    key={item.key}
-                    layout
-                    initial={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: 56, height: 0, paddingTop: 0, paddingBottom: 0 }}
-                    transition={{ duration: 0.24, ease: [0.32, 0.72, 0, 1] }}
-                    className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between px-5 py-3.5 hover:bg-canvas/50 transition-colors overflow-hidden"
-                  >
-                    <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
-                      <Avatar
-                        firstName={emp?.firstName ?? 'P'}
-                        lastName={emp?.lastName ?? 'H'}
-                        color={emp?.avatarColor}
-                        size="sm"
-                      />
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-sm font-semibold text-ink">
-                            {emp ? `${emp.firstName} ${emp.lastName}` : 'Employee'}
-                          </span>
-                          <Badge tone={item.pillTone} dot={item.urgent}>
-                            {kindIcon(item.kind)}
-                            {item.pill}
-                          </Badge>
+          <div className="divide-y divide-line overflow-hidden">
+            <AnimatePresence initial={false}>
+              {inboxItems.length === 0 ? (
+                <motion.div key="empty" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="p-6">
+                  <EmptyState icon={<CheckCircle2 className="h-5 w-5" />} title="Inbox zero" description="Every request here has been handled. Tap Undo in the toast bar to revert if needed." />
+                </motion.div>
+              ) : (
+                inboxItems.slice(0, 6).map((item) => {
+                  const emp = getEmployee(item.employeeId);
+                  return (
+                    <motion.div
+                      key={item.key}
+                      layout
+                      initial={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: 48, height: 0, paddingTop: 0, paddingBottom: 0 }}
+                      transition={{ duration: 0.22 }}
+                      className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 px-5 py-3.5 hover:bg-surface-muted/45 transition-colors overflow-hidden"
+                    >
+                      <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
+                        <Avatar firstName={emp?.firstName ?? 'P'} lastName={emp?.lastName ?? 'H'} color={emp?.avatarColor} size="sm" />
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="text-sm font-bold text-ink">{emp ? `${emp.firstName} ${emp.lastName}` : 'Member'}</span>
+                            <Badge tone={item.tone}>{kindIcon(item.kind)} {item.pill}</Badge>
+                          </div>
+                          <p className="text-sm text-ink truncate mt-0.5">{item.title}</p>
+                          <p className="text-xs text-ink-muted truncate">{item.meta}</p>
                         </div>
-                        <p className="mt-0.5 text-sm text-ink truncate">{item.title}</p>
-                        <p className="text-xs text-ink-muted truncate">{item.meta}</p>
                       </div>
-                    </div>
-
-                    <div className="flex items-center gap-2 shrink-0 sm:pl-4">
-                      {item.onDecline && (
-                        <Button size="sm" variant="secondary" onClick={item.onDecline}>
-                          <X className="h-3.5 w-3.5 text-coral" />
-                          Decline
+                      <div className="flex items-center gap-2 shrink-0">
+                        {item.onDecline && (
+                          <Button size="sm" variant="secondary" onClick={item.onDecline}>
+                            <X className="h-3.5 w-3.5 text-urgent" /> Decline
+                          </Button>
+                        )}
+                        <Button size="sm" variant="primary" onClick={item.onApprove}>
+                          <Check className="h-3.5 w-3.5" /> {item.approveLabel}
                         </Button>
-                      )}
-                      <Button size="sm" variant="primary" onClick={item.onApprove}>
-                        <Check className="h-3.5 w-3.5" />
-                        {item.approveLabel}
-                      </Button>
-                    </div>
-                  </motion.div>
-                );
-              })
-            )}
-          </AnimatePresence>
-        </div>
-      </section>
-
-      {/* 2. Compact strip of key numbers */}
-      <section className="panel-surface grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 overflow-hidden">
-        {metrics.map((m, idx) => (
-          <div
-            key={m.label}
-            className={cn(
-              'px-5 py-4 min-w-0 border-line',
-              idx >= 2 && 'border-t lg:border-t-0',
-              idx === 2 && 'sm:border-t-0',
-              idx % 2 === 1 && 'border-l lg:border-l',
-              idx > 0 && 'lg:border-l',
-              idx === 4 && 'col-span-2 sm:col-span-1 border-l-0 sm:border-l'
-            )}
-          >
-            <p className="text-xs font-medium text-ink-muted truncate">{m.label}</p>
-            <p className="mt-1 font-display text-2xl sm:text-[26px] font-bold text-ink leading-tight tracking-tight truncate">
-              <CountUp value={m.value} prefix={m.prefix} onceKey={m.key} />
-            </p>
-            <p className="mt-1 text-xs text-ink-secondary truncate">{m.note}</p>
-          </div>
-        ))}
-      </section>
-
-      {/* 3. One large attendance chart + narrow side column (Department split & Celebrations) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        {/* Large Attendance Chart */}
-        <section className="lg:col-span-8 panel-surface p-5 sm:p-6">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-5">
-            <div>
-              <h2 className="font-display text-lg font-bold text-ink">Weekly attendance</h2>
-              <p className="text-xs text-ink-muted">Daily headcount across present, late, and approved leave</p>
-            </div>
-            <div className="flex items-center gap-4 text-xs text-ink-secondary">
-              <span className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-[2px]" style={{ backgroundColor: barColors.present }} />
-                Present
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-[2px]" style={{ backgroundColor: barColors.late }} />
-                Late
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-[2px]" style={{ backgroundColor: barColors.leave }} />
-                On leave
-              </span>
-            </div>
-          </div>
-
-          <div className="h-[300px] sm:h-[340px] w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={WEEKLY_ATTENDANCE_DATA} margin={{ top: 8, right: 8, left: -18, bottom: 0 }} barCategoryGap="24%">
-                <CartesianGrid stroke={barColors.grid} vertical={false} />
-                <XAxis
-                  dataKey="day"
-                  tick={{ fontSize: 12, fill: barColors.tick, fontFamily: 'Instrument Sans' }}
-                  axisLine={false}
-                  tickLine={false}
-                  dy={8}
-                />
-                <YAxis
-                  tick={{ fontSize: 12, fill: barColors.tick, fontFamily: 'Instrument Sans' }}
-                  axisLine={false}
-                  tickLine={false}
-                />
-                <Tooltip
-                  cursor={{ fill: theme === 'dark' ? 'rgba(255,255,255,0.04)' : 'rgba(18,60,53,0.05)' }}
-                  contentStyle={{
-                    borderRadius: 8,
-                    border: '1px solid var(--border-subtle)',
-                    backgroundColor: 'var(--bg-surface)',
-                    color: 'var(--text-primary)',
-                    fontSize: 12,
-                    fontFamily: 'Instrument Sans',
-                    boxShadow: '0 8px 24px rgba(10, 22, 19, 0.14)',
-                  }}
-                />
-                <Bar isAnimationActive={animateChart} animationDuration={550} dataKey="present" stackId="a" fill={barColors.present} name="Present" />
-                <Bar isAnimationActive={animateChart} animationDuration={550} dataKey="late" stackId="a" fill={barColors.late} name="Late" />
-                <Bar isAnimationActive={animateChart} animationDuration={550} dataKey="leave" stackId="a" fill={barColors.leave} radius={[4, 4, 0, 0]} name="On leave" />
-              </BarChart>
-            </ResponsiveContainer>
+                      </div>
+                    </motion.div>
+                  );
+                })
+              )}
+            </AnimatePresence>
           </div>
         </section>
 
-        {/* Narrow Side Column: Department Split + Celebrations */}
         <aside className="lg:col-span-4 space-y-5">
-          {/* Department split */}
-          <section className="panel-surface p-5">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="font-display text-base font-bold text-ink">Department split</h2>
-              <span className="text-xs text-ink-muted tabular-nums">{activeEmployees.length} total</span>
+          {/* Celebrations */}
+          <SpotlightPanel className="panel-surface p-5 space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="font-display text-base font-bold text-ink">Celebrations today</h2>
+              <span className="flex h-8 w-8 items-center justify-center rounded-control bg-apricot-soft text-apricot-ink">
+                <Cake className="h-4 w-4" />
+              </span>
             </div>
             <div className="space-y-3">
-              {deptSplit.map((d) => (
-                <div key={d.id} className="space-y-1.5">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-medium text-ink truncate">{d.name}</span>
-                    <span className="tabular-nums text-ink-secondary shrink-0">
-                      <span className="font-semibold text-ink">{d.count}</span> ({d.pct}%)
-                    </span>
-                  </div>
-                  <div className="h-2 w-full rounded-full bg-surface-muted overflow-hidden">
-                    <div
-                      className="h-full rounded-full transition-all duration-500"
-                      style={{ width: `${d.pct}%`, backgroundColor: d.color }}
-                    />
+              {celebrations.map((emp) => (
+                <div key={emp.id} className="flex items-center gap-3 rounded-control bg-surface-muted/55 px-3 py-2.5">
+                  <Avatar firstName={emp.firstName} lastName={emp.lastName} color={emp.avatarColor} size="sm" />
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-bold text-ink">{emp.firstName} {emp.lastName}</p>
+                    <p className="truncate text-xs text-ink-secondary">{emp.birthdayToday ? 'Birthday today' : '5-year work anniversary'}</p>
                   </div>
                 </div>
               ))}
             </div>
-          </section>
+            <Button variant="orchid" size="sm" className="w-full" onClick={() => triggerCelebration('Sent wishes to Elena and Amara')}>
+              <Sparkles className="h-3.5 w-3.5" /> Celebrate with team
+            </Button>
+          </SpotlightPanel>
 
-          {/* Celebrations */}
-          <section className="panel-surface p-5 space-y-4">
+          {/* Department Split */}
+          <section className="panel-surface p-5 space-y-3.5">
             <div className="flex items-center justify-between">
-              <h2 className="font-display text-base font-bold text-ink">Celebrations today</h2>
-              <Cake className="h-4 w-4 text-marigold shrink-0" />
+              <h2 className="font-display text-base font-bold text-ink">Departments</h2>
+              <span className="text-xs text-ink-muted tabular-nums">{activeEmployees.length} total</span>
             </div>
-
-            {celebrations.length === 0 ? (
-              <p className="text-xs text-ink-muted">No birthdays or anniversaries today.</p>
-            ) : (
-              <div className="space-y-3">
-                {celebrations.map((emp) => (
-                  <div key={emp.id} className="flex items-center gap-3">
-                    <Avatar firstName={emp.firstName} lastName={emp.lastName} color={emp.avatarColor} size="sm" />
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-semibold text-ink">{emp.firstName} {emp.lastName}</p>
-                      <p className="truncate text-xs text-ink-muted">
-                        {emp.birthdayToday ? 'Birthday today' : '5-year work anniversary'}
-                      </p>
+            <div className="space-y-2.5">
+              {departments.map((d) => {
+                const count = activeEmployees.filter((e) => e.department === d.id).length;
+                const pct = Math.round((count / Math.max(1, activeEmployees.length)) * 100);
+                return (
+                  <div key={d.id} className="space-y-1">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-semibold text-ink">{d.name}</span>
+                      <span className="tabular-nums text-ink-secondary">{count} ({pct}%)</span>
+                    </div>
+                    <div className="h-2 w-full rounded-full bg-surface-muted overflow-hidden">
+                      <motion.div
+                        initial={{ width: 0 }}
+                        animate={{ width: `${pct}%` }}
+                        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+                        className="h-full rounded-full"
+                        style={{ backgroundColor: d.color }}
+                      />
                     </div>
                   </div>
-                ))}
-                <Button
-                  size="sm"
-                  variant="accent"
-                  className="w-full"
-                  onClick={() => triggerCelebration('Wishes sent to Elena and Amara')}
-                >
-                  <Sparkles className="h-3.5 w-3.5" />
-                  Send office wishes
-                </Button>
-              </div>
-            )}
+                );
+              })}
+            </div>
           </section>
         </aside>
+      </div>
+
+      {/* 4. Trend Charts Row */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <section className="lg:col-span-6 panel-surface p-5">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h2 className="font-display text-base font-bold text-ink">Hiring & headcount trend</h2>
+              <p className="text-xs text-ink-muted">Steady growth over the last 6 months</p>
+            </div>
+            <Badge tone="success">+17.6%</Badge>
+          </div>
+          <div className="h-[250px]">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={HIRING_TREND_DATA} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="plumOrchidGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#B65FCF" stopOpacity={0.34} />
+                    <stop offset="100%" stopColor="#FF9A62" stopOpacity={0.02} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid stroke={gridColor} vertical={false} />
+                <XAxis dataKey="month" tick={{ fontSize: 11, fill: axisColor }} axisLine={false} tickLine={false} />
+                <YAxis domain={[30, 44]} tick={{ fontSize: 11, fill: axisColor }} axisLine={false} tickLine={false} />
+                <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid var(--border-subtle)', background: 'var(--bg-surface)', color: 'var(--text-primary)', fontSize: 12 }} />
+                <Area type="monotone" dataKey="headcount" stroke="#B65FCF" strokeWidth={2.5} fill="url(#plumOrchidGrad)" name="Headcount" />
+                <Area type="monotone" dataKey="hires" stroke="#FF9A62" strokeWidth={2} fill="transparent" name="New hires" />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+        </section>
+
+        <section className="lg:col-span-6 panel-surface p-5">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h2 className="font-display text-base font-bold text-ink">Weekly attendance</h2>
+              <p className="text-xs text-ink-muted">Present, late, and approved leave</p>
+            </div>
+            <div className="flex items-center gap-3 text-[11px] text-ink-secondary">
+              <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-mint" /> Present</span>
+              <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-apricot" /> Late</span>
+              <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-orchid" /> Leave</span>
+            </div>
+          </div>
+          <div className="h-[250px]">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={WEEKLY_ATTENDANCE_DATA} margin={{ top: 8, right: 8, left: -20, bottom: 0 }} barCategoryGap="28%">
+                <CartesianGrid stroke={gridColor} vertical={false} />
+                <XAxis dataKey="day" tick={{ fontSize: 11, fill: axisColor }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fontSize: 11, fill: axisColor }} axisLine={false} tickLine={false} />
+                <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid var(--border-subtle)', background: 'var(--bg-surface)', color: 'var(--text-primary)', fontSize: 12 }} />
+                <Bar dataKey="present" stackId="a" fill="#35B58A" name="Present" />
+                <Bar dataKey="late" stackId="a" fill="#FF9A62" name="Late" />
+                <Bar dataKey="leave" stackId="a" fill="#B65FCF" radius={[6, 6, 0, 0]} name="On leave" />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </section>
       </div>
     </div>
   );
