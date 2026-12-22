@@ -1,0 +1,187 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-canvas: #f8f7f4;
+  --bg-surface: #ffffff;
+  --bg-surface-muted: #f2f1ec;
+  --bg-surface-elevated: #ffffff;
+  --text-primary: #141625;
+  --text-secondary: #4a4f63;
+  --text-muted: #767b90;
+  --border-subtle: rgba(20, 22, 37, 0.08);
+  --border-strong: rgba(20, 22, 37, 0.16);
+  --glass-bg: rgba(255, 255, 255, 0.78);
+  --glass-border: rgba(255, 255, 255, 0.65);
+  --accent-indigo: #4f46e5;
+  --accent-gradient: linear-gradient(135deg, #4f46e5 0%, #7c3aed 52%, #06b6d4 100%);
+  color-scheme: light;
+}
+
+.dark {
+  --bg-canvas: #0b0d17;
+  --bg-surface: #121526;
+  --bg-surface-muted: #181c30;
+  --bg-surface-elevated: #171b2e;
+  --text-primary: #f4f5fa;
+  --text-secondary: #b6bdd3;
+  --text-muted: #7f88a4;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.15);
+  --glass-bg: rgba(18, 21, 38, 0.76);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  color-scheme: dark;
+}
+
+@layer base {
+  html {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, h4, h5, h6, .font-display {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    letter-spacing: -0.02em;
+  }
+
+  *:focus-visible {
+    outline: 2px solid #6366f1;
+    outline-offset: 2px;
+  }
+}
+
+/* Refined textures */
+.grain-overlay {
+  position: relative;
+}
+
+.grain-overlay::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  border-radius: inherit;
+  z-index: 0;
+}
+
+.dark .grain-overlay::before {
+  opacity: 0.055;
+}
+
+.mesh-hero {
+  background-image:
+    radial-gradient(at 14% 18%, rgba(79, 70, 229, 0.22) 0px, transparent 50%),
+    radial-gradient(at 86% 12%, rgba(124, 58, 237, 0.2) 0px, transparent 48%),
+    radial-gradient(at 78% 84%, rgba(6, 182, 212, 0.16) 0px, transparent 50%),
+    radial-gradient(at 20% 82%, rgba(99, 102, 241, 0.12) 0px, transparent 45%);
+}
+
+.dark .mesh-hero {
+  background-image:
+    radial-gradient(at 14% 18%, rgba(79, 70, 229, 0.3) 0px, transparent 52%),
+    radial-gradient(at 86% 12%, rgba(124, 58, 237, 0.26) 0px, transparent 50%),
+    radial-gradient(at 78% 84%, rgba(6, 182, 212, 0.18) 0px, transparent 50%),
+    radial-gradient(at 20% 82%, rgba(49, 46, 129, 0.38) 0px, transparent 48%);
+}
+
+.glass-surface {
+  background: var(--glass-bg);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  border-color: var(--glass-border);
+}
+
+.accent-gradient {
+  background-image: linear-gradient(135deg, #4f46e5 0%, #7c3aed 52%, #06b6d4 100%);
+}
+
+.accent-text {
+  background-image: linear-gradient(135deg, #4f46e5 0%, #7c3aed 52%, #06b6d4 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.card-surface {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03), 0 6px 20px rgba(15, 23, 42, 0.035);
+}
+
+.dark .card-surface {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 28px rgba(0, 0, 0, 0.22);
+}
+
+/* Custom slim scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(118, 123, 144, 0.28);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(118, 123, 144, 0.45);
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Subtle shimmer for skeletons */
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--bg-surface-muted) 25%,
+    rgba(148, 163, 184, 0.14) 50%,
+    var(--bg-surface-muted) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+/* Subtle celebration confetti */
+@keyframes confetti-fall {
+  0% {
+    transform: translateY(-20px) rotate(0deg) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(115vh) rotate(560deg) scale(0.8);
+    opacity: 0;
+  }
+}
+
+.confetti-piece {
+  position: fixed;
+  top: -16px;
+  z-index: 9999;
+  pointer-events: none;
+  animation: confetti-fall var(--dur, 2.2s) cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
